@@ -1,0 +1,30 @@
+[package]
+name = "imunikee"
+description = "Imunikee Vietnamese input method"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "imunikee"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+vnkey.workspace = true
+unikey-win.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+
+[features]
+default = ["custom-protocol"]
+# Embed the UI in the binary (no dev server).
+custom-protocol = ["tauri/custom-protocol"]

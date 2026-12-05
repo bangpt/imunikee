@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imunikee</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="badge" id="badge">V</span><div><h1>Imunikee</h1><p class="sub" id="summary">…</p></div></div>
+  <div class="seg" role="radiogroup" aria-label="Typing mode">
+    <button id="mode-vi" role="radio">Tiếng Việt</button>
+    <button id="mode-en" role="radio">English</button>
+  </div>
+</header>
+
+<div class="banner error" id="start-error" hidden></div>
+<div class="banner warn" id="conflicts" hidden></div>
+
+<div class="layout">
+  <nav class="tabs" role="tablist">
+    <button data-tab="general" class="active">General</button>
+    <button data-tab="typing">Typing</button>
+    <button data-tab="output">Output &amp; clipboard <span class="dot" id="notice-dot" hidden></span></button>
+    <button data-tab="macros">Macros</button>
+    <button data-tab="toolkit">Toolkit</button>
+    <button data-tab="about">About</button>
+  </nav>
+
+  <main>
+    <!-- General -->
+    <section id="tab-general" class="tab active">
+      <div class="grid2">
+        <label class="field"><span>Input method</span><select id="input-method"></select></label>
+        <label class="field"><span>Charset</span><select id="charset"></select></label>
+      </div>
+      <fieldset>
+        <legend>Switch between Vietnamese and English</legend>
+        <div class="seg" id="switch-key" role="radiogroup" aria-label="Switch key">
+          <button role="radio" data-value="ctrl-shift">Ctrl + Shift</button>
+          <button role="radio" data-value="alt-z">Alt + Z</button>
+        </div>
+        <p class="hint">Clicking the tray icon also switches. The switch is never lost, even while Imunikee is pasting.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Per-program mode</legend>
+        <label class="check"><input type="checkbox" id="per-app"> Remember Vietnamese or English for each program</label>
+        <p class="hint">When you switch in a program, Imunikee remembers it and switches back whenever that program comes to the front.
+          A program used for the first time keeps the current mode. To always leave a program alone, add an <i>Off</i> rule under Output &amp; clipboard.</p>
+        <details id="app-modes-box">
+          <summary>Remembered programs (<span id="app-count">0</span>)</summary>
+          <div class="scroll short"><table><tbody id="app-modes"></tbody></table></div>
+          <button id="forget-apps" class="link">Forget all</button>
+        </details>
+      </fieldset>
+      <fieldset>
+        <legend>Startup</legend>
+        <label class="check"><input type="checkbox" id="autostart"> Start Imunikee with Windows</label>
+        <label class="check"><input type="checkbox" id="show-on-start"> Show this window when Imunikee starts</label>
+      </fieldset>
+      <fieldset>
+        <legend>Shortcuts</legend>
+        <label class="check"><input type="checkbox" id="shortcuts"> Enable Ctrl+Shift+F-key shortcuts</label>
+        <p class="hint">F5 settings · F6 toolkit · F9 convert clipboard · F1–F4 pick a charset:</p>
+        <div class="slots" id="slots"></div>
+      </fieldset>
+    </section>
+
+    <!-- Typing -->
+    <section id="tab-typing" class="tab">
+      <fieldset>
+        <legend>Typing rules</legend>
+        <label class="check"><input type="checkbox" data-opt="freeMarking"> Free marking <em>(gõ tự do)</em>: marks and tones may be typed at the end of the word</label>
+        <label class="check"><input type="checkbox" data-opt="modernStyle"> Modern tone placement: hoà, khoẻ, thuý (instead of hòa, khỏe, thúy)</label>
+        <label class="check"><input type="checkbox" data-opt="toneNextToVowel"> Accept tone keys only right after a vowel</label>
+        <label class="check"><input type="checkbox" data-opt="telexBrackets"> Telex: <kbd>[</kbd> <kbd>]</kbd> type ơ and ư</label>
+      </fieldset>
+      <fieldset>
+        <legend>Macros</legend>
+        <label class="check"><input type="checkbox" data-opt="macroEnabled"> Expand macros (abbreviations)</label>
+        <label class="check"><input type="checkbox" data-opt="alwaysMacro"> Expand macros in English mode too</label>
+      </fieldset>
+      <fieldset>
+        <legend>Try it</legend>
+        <p class="hint">Type here to test your settings (Imunikee must be in Vietnamese mode).</p>
+        <textarea id="try" rows="3" placeholder="Vieejt Nam — Tieesng Vieejt"></textarea>
+      </fieldset>
+    </section>
+
+    <!-- Output & clipboard -->
+    <section id="tab-output" class="tab">
+      <fieldset>
+        <legend>How Imunikee types</legend>
+        <label class="radio block"><input type="radio" name="output" value="direct">
+          <span><b>Type directly</b> (recommended)<br><small>Unicode characters are sent as keystrokes. Your clipboard is never touched.</small></span></label>
+        <label class="radio block"><input type="radio" name="output" value="clipboard">
+          <span><b>Paste via the clipboard</b><br><small>For programs that mishandle direct Unicode input, and for legacy charsets (TCVN3, VNI…).
+          Your clipboard is saved first and put back afterwards, in every format (text, images, files, rich text); the temporary text is kept out of clipboard history.
+          If you copy something in the meantime, your new copy is kept. If a program does not accept the paste, the text is typed directly instead.</small></span></label>
+      </fieldset>
+      <div class="grid2">
+        <label class="field"><span>Paste key</span>
+          <select id="paste-key"><option value="ctrl-v">Ctrl + V</option><option value="shift-insert">Shift + Insert (terminals, older programs)</option></select></label>
+        <label class="check pad"><input type="checkbox" id="notify"> Show clipboard problems in the tray tooltip</label>
+      </div>
+      <fieldset>
+        <legend>Per-program rules</legend>
+        <p class="hint">Override the output for specific programs, or switch Imunikee off in them (for example games or remote desktops).</p>
+        <table class="rules"><thead><tr><th>Program</th><th>Imunikee</th><th></th></tr></thead><tbody id="rules"></tbody></table>
+        <form id="rule-form" class="row">
+          <input id="rule-exe" placeholder="program.exe" autocomplete="off" spellcheck="false">
+          <select id="rule-mode"><option value="direct">Type directly</option><option value="clipboard">Paste via clipboard</option><option value="off">Off</option></select>
+          <button type="submit">Add rule</button>
+        </form>
+      </fieldset>
+      <fieldset>
+        <legend>Recent problems</legend>
+        <ul id="notices" class="notices"></ul>
+        <button id="clear-notices" class="link">Clear</button>
+      </fieldset>
+    </section>
+
+    <!-- Macros -->
+    <section id="tab-macros" class="tab">
+      <div class="row between">
+        <label class="check"><input type="checkbox" data-opt="macroEnabled"> Expand macros</label>
+        <div class="row"><button id="import">Import…</button><button id="export">Export…</button></div>
+      </div>
+      <form id="macro-form" class="row">
+        <input id="macro-key" placeholder="Abbreviation, e.g. vn" maxlength="15" autocomplete="off" spellcheck="false">
+        <textarea id="macro-text" class="grow" rows="1" placeholder="Replacement, e.g. Việt Nam" maxlength="1023" autocomplete="off" data-placeholders></textarea>
+        <button type="submit" id="macro-add">Add</button>
+      </form>
+      <p class="hint" id="macro-tip">For long or multi-line text, write it in another program (Notepad, Word…), then copy and paste it into the box. Line breaks are kept.</p>
+      <div class="chips" id="ph-chips"></div>
+      <input id="macro-filter" type="search" placeholder="Search macros">
+      <div class="scroll"><table class="macros"><thead><tr><th>Abbreviation</th><th>Replacement</th><th></th></tr></thead><tbody id="macros"></tbody></table></div>
+      <p class="hint">Type the abbreviation and then a space or punctuation. Case follows what you typed: <b>vn</b> → Việt Nam, <b>VN</b> → VIỆT NAM.</p>
+
+      <h3 class="section">Dynamic placeholders</h3>
+      <p class="hint">Put a placeholder in a replacement as <b>[Name]</b>, for example <b>Kính gửi [CustomerName]</b>. It is filled in each time the macro expands.
+        A value can use other placeholders too.</p>
+      <details class="help">
+        <summary>Dates, cursor, clipboard and questions</summary>
+        <dl>
+          <dt><code>{Now:format}</code></dt>
+          <dd>The date or time: <code>yyyy</code> year, <code>MM</code> month, <code>dd</code> day, <code>HH</code> hour, <code>mm</code> minute, <code>ss</code> second;
+            <code>hh</code> + <code>tt</code> 12-hour time (9:07 PM), <code>ddd</code>/<code>dddd</code> weekday, <code>MMM</code>/<code>MMMM</code> month name.
+            Text in quotes is kept: <code>{Now:'ngày' d 'tháng' M}</code>.</dd>
+          <dt><code>{Now:format|vi}</code></dt>
+          <dd>Vietnamese names: <code>{Now:dddd, dd/MM/yyyy|vi}</code> → Thứ Bảy, 05/12/2026; <code>ddd</code> → T7; <code>tt</code> → SA/CH. English is the default (<code>|en</code>).</dd>
+          <dt><code>{Now+1d:format}</code></dt>
+          <dd>Another day or time: <code>+1d</code> tomorrow, <code>-1d</code> yesterday, <code>+1w</code> week, <code>+1M</code> month, <code>+1y</code> year, <code>+2h</code> hours, <code>+30m</code> minutes; combine them: <code>+1M-1d</code>.</dd>
+          <dt><code>[Cursor]</code></dt>
+          <dd>Where the cursor goes after the text is put in (the space or punctuation that ended the abbreviation is then left out).</dd>
+          <dt><code>[Clipboard]</code></dt>
+          <dd>The text you have copied.</dd>
+          <dt><code>[?Question]</code></dt>
+          <dd>Asks you when the macro expands, e.g. <code>[?Tên khách]</code>. The same question used twice is asked once. Esc leaves the abbreviation as typed.</dd>
+        </dl>
+      </details>
+      <form id="ph-form" class="row">
+        <input id="ph-name" placeholder="Name, e.g. CustomerName" maxlength="32" autocomplete="off" spellcheck="false">
+        <input id="ph-value" class="grow" placeholder="Value, e.g. Andrew Ng. or {Now:dd/MM/yyyy}" maxlength="1023" autocomplete="off" spellcheck="false" data-placeholders>
+        <button type="submit" id="ph-add">Add</button>
+      </form>
+      <div class="scroll"><table class="placeholders"><thead><tr><th>Name</th><th>Value</th><th>Right now</th><th></th></tr></thead><tbody id="placeholders"></tbody></table></div>
+    </section>
+
+    <!-- Toolkit -->
+    <section id="tab-toolkit" class="tab">
+      <div class="row conv">
+        <label class="field grow"><span>From</span><select id="tk-from"></select></label>
+        <button id="tk-swap" title="Swap" aria-label="Swap charsets">⇄</button>
+        <label class="field grow"><span>To</span><select id="tk-to"></select></label>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="tk-tones"> Remove tones</label>
+        <label class="check"><input type="checkbox" id="tk-upper"> UPPERCASE</label>
+        <label class="check"><input type="checkbox" id="tk-lower"> lowercase</label>
+      </div>
+      <div class="grid2 tall">
+        <textarea id="tk-in" placeholder="Paste text here"></textarea>
+        <textarea id="tk-out" readonly placeholder="Result"></textarea>
+      </div>
+      <div class="row between">
+        <span class="hint" id="tk-status">Ctrl+Shift+F9 converts the clipboard with these settings.</span>
+        <div class="row actions"><button id="tk-copy">Copy result</button><button id="tk-clip" class="primary">Convert clipboard</button></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="tab-about" class="tab">
+      <h2>Imunikee <span id="version"></span></h2>
+      <p>Vietnamese input method. Rewritten in Rust and Tauri, after UniKey 3.62 by Phạm Kim Long.</p>
+      <ul class="facts">
+        <li id="elevated"></li>
+        <li>Runs as a single low-level keyboard hook inside Imunikee itself. No DLL is injected into other programs.</li>
+        <li>Settings and macros are stored in <code>%APPDATA%\Imunikee</code>.</li>
+      </ul>
+      <p class="hint">Licensed under the GNU General Public License, version 2 or later.</p>
+      <div class="row"><button id="hide">Close window</button><button id="quit" class="danger">Exit Imunikee</button></div>
+    </section>
+  </main>
+</div>
+<script src="typing.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

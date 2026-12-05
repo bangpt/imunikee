@@ -1,0 +1,12 @@
+[package]
+name = "vnkey"
+description = "Vietnamese input engine and charset conversion (port of UniKey 3.62)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
