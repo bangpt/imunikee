@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
-use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
 use windows_sys::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
@@ -484,6 +484,12 @@ impl State {
         if matches!(class_of(hwnd).as_str(), "Progman" | "WorkerW") {
             return false;
         }
+        // Helper windows that programs leave in front while starting (often
+        // at sign-in) are not where anyone types.
+        let ex = unsafe { GetWindowLongW(hwnd, GWL_EXSTYLE) } as u32;
+        if ex & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) != 0 {
+            return false;
+        }
         let mut pid = 0u32;
         unsafe { GetWindowThreadProcessId(hwnd, &mut pid) };
         if pid == std::process::id() {
@@ -558,13 +564,31 @@ impl State {
                 return None;
             }
         }
+        // Cloaked: on another virtual desktop, or not shown yet.
+        let mut cloaked = 0u32;
+        let got = unsafe {
+            DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED as _, &mut cloaked as *mut u32 as *mut _, 4)
+        } == 0;
+        if got && cloaked != 0 {
+            return None;
+        }
         let r = frame_of(hwnd)?;
-        // Full-screen programs (games, video, slides) get no edge.
+        let dpi = dpi_of(hwnd) as i32;
+        // Too small to be a window anyone types in: a splash, a strip, or a
+        // helper window that was left in front.
+        if (r.right - r.left) < 160 * dpi / 96 || (r.bottom - r.top) < 80 * dpi / 96 {
+            return None;
+        }
+        // Full-screen programs (games, video, slides) get no edge, and
+        // neither do windows parked off screen.
         let mon = monitor_of(hwnd).rcMonitor;
         if r.left <= mon.left && r.top <= mon.top && r.right >= mon.right && r.bottom >= mon.bottom {
             return None;
         }
-        let px = (cfg.edge_px.clamp(1, 12) * dpi_of(hwnd)).div_ceil(96) as i32;
+        if r.right <= mon.left || r.left >= mon.right || r.bottom <= mon.top || r.top >= mon.bottom {
+            return None;
+        }
+        let px = (cfg.edge_px.clamp(1, 12) * dpi as u32).div_ceil(96) as i32;
         Some(match cfg.edge_side {
             EdgeSide::Bottom => RECT { left: r.left, top: r.bottom - px, right: r.right, bottom: r.bottom },
             EdgeSide::Top => RECT { left: r.left, top: r.top, right: r.right, bottom: r.top + px },

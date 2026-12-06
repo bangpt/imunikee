@@ -690,10 +690,15 @@ fn start_service(app: &AppHandle) {
 }
 
 fn main() {
-    let minimized = std::env::args().any(|a| a == "--minimized");
     settings::migrate();
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_window(app, None)))
+        // Starting Imunikee again opens the window, unless that start comes
+        // from Windows' startup list (a second autostart entry, say).
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if !args.iter().any(|a| a == "--minimized") {
+                show_window(app, None);
+            }
+        }))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--minimized"])))
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
@@ -773,9 +778,10 @@ fn main() {
                 });
             }
             let failed = handle.state::<AppState>().start_error.lock().unwrap().is_some();
-            // Started with Windows (--minimized): the tray only. Started by
-            // hand: the window, so the user sees Imunikee is running.
-            if !minimized || failed {
+            // Imunikee starts in the tray: the window opens from the tray,
+            // the shortcut, or by starting Imunikee again. Only a failure
+            // to start shows it at once.
+            if failed {
                 show_window(&handle, None);
             }
             Ok(())
