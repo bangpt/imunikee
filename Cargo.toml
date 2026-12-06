@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/vnkey", "crates/unikey-win", "app/src-tauri"]
 
 [workspace.package]
-version = "4.0.0"
+version = "4.0.1"
 edition = "2021"
 license = "GPL-2.0-or-later"
 authors = ["Imunikee contributors"]
