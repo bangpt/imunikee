@@ -68,6 +68,33 @@ Icons: `python tools/gen_icons.py app/src-tauri/icons`.
   Enter where a program has a "Type directly" rule). UniKey 3.x `key:text`
   files (UTF-8 or TCVN3) still import, and the old `macros.txt` is converted
   on first start.
+* **Interface language:** English or Tiếng Việt (General › Language; Auto
+  follows Windows). The pages hold both texts side by side
+  (`<span lang="en">…</span><span lang="vi">…</span>`, script text through
+  `t()` in `app/ui/i18n.js`); the tray menu uses `tr()` in `main.rs`.
+* **Themes** (Appearance): System, Light, Paper, Sand, Linen, Dark, Gray,
+  Nord, Noctua, Vampire, Ink, with accent presets and three densities
+  (`app/ui/theme.js`, after Kitab's design). The Tiếng Việt / English switch
+  keeps UniKey's red and blue in every theme.
+* **Mode indicator** (General › Mode indicator,
+  `crates/unikey-win/src/indicator.rs`, on its own thread):
+  * a red V or blue E flashes at the text cursor, in the middle of the window
+    or of the screen, then fades (a layered, click-through window that never
+    takes the focus). Programs without a system caret, which includes most
+    browsers, get it in the middle of the window;
+  * optionally, a coloured edge along the window being typed in: red in
+    Vietnamese mode, and blue in English if you choose Both. It follows the
+    window through WinEvent hooks and is left out for the desktop, the
+    taskbar, full-screen programs and programs Imunikee does not type in;
+  * optionally, a short chime, rising for Vietnamese and falling for English
+    (a WAV generated in memory, played with `PlaySoundW`).
+  Each part can be set up there, and "Try it" shows the result. Automatic
+  switches (per-program modes) can flash too, or stay quiet.
+* **Date and time guide** (`app/ui/guide-datetime.html`, Vietnamese): opened
+  from Macros and About; every example is worked out live by the formatter.
+* Keys typed in Imunikee's own windows never reach the keyboard hook
+  (WebView2 takes them), so those pages run the engine and the switch key
+  themselves (`app/ui/typing.js`).
 * The settings window's assets are embedded at compile time, and Cargo does
   not notice changes to `app/ui` alone: `touch app/src-tauri/src/main.rs`
   before building after editing only the UI.

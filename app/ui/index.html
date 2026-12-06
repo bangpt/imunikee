@@ -3,205 +3,446 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Imunikee</title>
+<title>Imunikee Settings</title>
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="badge" id="badge">V</span><div><h1>Imunikee</h1><p class="sub" id="summary">…</p></div></div>
-  <div class="seg" role="radiogroup" aria-label="Typing mode">
-    <button id="mode-vi" role="radio">Tiếng Việt</button>
-    <button id="mode-en" role="radio">English</button>
-  </div>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-general" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-typing" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 10h1M10.5 10h1M14.5 10h1M8 14h8"/></symbol>
+    <symbol id="i-output" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-macros" viewBox="0 0 24 24"><path d="M8 5H7a2 2 0 0 0-2 2v3l-2 2 2 2v3a2 2 0 0 0 2 2h1M16 5h1a2 2 0 0 1 2 2v3l2 2-2 2v3a2 2 0 0 1-2 2h-1"/></symbol>
+    <symbol id="i-toolkit" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+    <symbol id="i-appearance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v3h3"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 8h14M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a3 3 0 0 0 3-3c0-5-3.6-9-8-9z"/><path d="M8 11h.01M11 8h.01M15 9h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  </defs>
+</svg>
 
-<div class="banner error" id="start-error" hidden></div>
-<div class="banner warn" id="conflicts" hidden></div>
-
-<div class="layout">
-  <nav class="tabs" role="tablist">
-    <button data-tab="general" class="active">General</button>
-    <button data-tab="typing">Typing</button>
-    <button data-tab="output">Output &amp; clipboard <span class="dot" id="notice-dot" hidden></span></button>
-    <button data-tab="macros">Macros</button>
-    <button data-tab="toolkit">Toolkit</button>
-    <button data-tab="about">About</button>
-  </nav>
+<div class="app">
+  <aside class="rail">
+    <h1><span lang="en">Settings</span><span lang="vi">Cài đặt</span></h1>
+    <nav role="tablist" aria-label="Sections" data-vi-aria-label="Các mục">
+      <button data-tab="general" class="active"><svg class="ic"><use href="#i-general"/></svg><span lang="en">General</span><span lang="vi">Chung</span></button>
+      <button data-tab="typing"><svg class="ic"><use href="#i-typing"/></svg><span lang="en">Typing</span><span lang="vi">Gõ phím</span></button>
+      <button data-tab="output"><svg class="ic"><use href="#i-output"/></svg><span lang="en">Output</span><span lang="vi">Xuất chữ</span> <span class="dot" id="notice-dot" hidden></span></button>
+      <button data-tab="macros"><svg class="ic"><use href="#i-macros"/></svg><span lang="en">Macros</span><span lang="vi">Gõ tắt</span></button>
+      <button data-tab="toolkit"><svg class="ic"><use href="#i-toolkit"/></svg><span lang="en">Toolkit</span><span lang="vi">Công cụ</span></button>
+      <button data-tab="appearance"><svg class="ic"><use href="#i-appearance"/></svg><span lang="en">Appearance</span><span lang="vi">Giao diện</span></button>
+      <button data-tab="about"><svg class="ic"><use href="#i-about"/></svg><span lang="en">About</span><span lang="vi">Thông tin</span></button>
+    </nav>
+    <div class="status" title="The current typing mode" data-vi-title="Chế độ gõ hiện tại">
+      <span class="badge" id="badge">V</span>
+      <div><div id="mode-name">Tiếng Việt</div><div class="sub" id="summary"></div></div>
+    </div>
+  </aside>
 
   <main>
-    <!-- General -->
-    <section id="tab-general" class="tab active">
-      <div class="grid2">
-        <label class="field"><span>Input method</span><select id="input-method"></select></label>
-        <label class="field"><span>Charset</span><select id="charset"></select></label>
+    <header>
+      <h2 id="title"></h2>
+      <div class="seg mode" role="radiogroup" aria-label="Typing mode" data-vi-aria-label="Chế độ gõ">
+        <button id="mode-vi" role="radio">Tiếng Việt</button>
+        <button id="mode-en" role="radio">English</button>
       </div>
-      <fieldset>
-        <legend>Switch between Vietnamese and English</legend>
-        <div class="seg" id="switch-key" role="radiogroup" aria-label="Switch key">
-          <button role="radio" data-value="ctrl-shift">Ctrl + Shift</button>
-          <button role="radio" data-value="alt-z">Alt + Z</button>
+    </header>
+
+    <div class="body">
+      <div class="banner bad" id="start-error" hidden></div>
+      <div class="banner warn" id="conflicts" hidden></div>
+
+      <!-- General -->
+      <section id="tab-general" class="tab active">
+        <div class="group">
+          <h3>Language · Ngôn ngữ</h3>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-globe"/></svg>
+              <div class="label"><b><span lang="en">Display language</span><span lang="vi">Ngôn ngữ hiển thị</span></b>
+                <small><span lang="en">For Imunikee's windows and tray menu. Auto follows the language of Windows.</span><span lang="vi">Cho các cửa sổ và trình đơn khay của Imunikee. Tự động: theo ngôn ngữ của Windows.</span></small></div>
+              <div class="seg" id="language" role="radiogroup" aria-label="Display language" data-vi-aria-label="Ngôn ngữ hiển thị">
+                <button role="radio" data-value=""><span lang="en">Auto</span><span lang="vi">Tự động</span></button>
+                <button role="radio" data-value="en">English</button>
+                <button role="radio" data-value="vi">Tiếng Việt</button>
+              </div></div>
+          </div>
         </div>
-        <p class="hint">Clicking the tray icon also switches. The switch is never lost, even while Imunikee is pasting.</p>
-      </fieldset>
-      <fieldset>
-        <legend>Per-program mode</legend>
-        <label class="check"><input type="checkbox" id="per-app"> Remember Vietnamese or English for each program</label>
-        <p class="hint">When you switch in a program, Imunikee remembers it and switches back whenever that program comes to the front.
-          A program used for the first time keeps the current mode. To always leave a program alone, add an <i>Off</i> rule under Output &amp; clipboard.</p>
-        <details id="app-modes-box">
-          <summary>Remembered programs (<span id="app-count">0</span>)</summary>
-          <div class="scroll short"><table><tbody id="app-modes"></tbody></table></div>
-          <button id="forget-apps" class="link">Forget all</button>
+        <div class="group">
+          <h3><span lang="en">Input</span><span lang="vi">Kiểu gõ và bảng mã</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Input method</span><span lang="vi">Kiểu gõ</span></b>
+              <small><span lang="en">How keys become Vietnamese letters and tones.</span><span lang="vi">Cách các phím tạo thành chữ và dấu tiếng Việt.</span></small></div><select id="input-method"></select></div>
+            <div class="item"><div class="label"><b><span lang="en">Charset</span><span lang="vi">Bảng mã</span></b>
+              <small><span lang="en">The encoding typed text is sent in. Unicode for almost everything.</span><span lang="vi">Bảng mã của chữ được gõ ra. Hầu như mọi nơi đều dùng Unicode.</span></small></div><select id="charset"></select></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Switch between Vietnamese and English</span><span lang="vi">Chuyển giữa Tiếng Việt và English</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Switch key</span><span lang="vi">Phím chuyển</span></b>
+              <small><span lang="en">Clicking the tray icon also switches. The switch is never lost, even while Imunikee is pasting.</span><span lang="vi">Bấm vào biểu tượng ở khay hệ thống cũng chuyển được. Phím chuyển không bao giờ bị mất, kể cả khi Imunikee đang dán chữ.</span></small></div>
+              <div class="seg" id="switch-key" role="radiogroup" aria-label="Switch key" data-vi-aria-label="Phím chuyển">
+                <button role="radio" data-value="ctrl-shift">Ctrl + Shift</button>
+                <button role="radio" data-value="alt-z">Alt + Z</button>
+              </div></div>
+            <div class="item"><div class="label"><b><span lang="en">Remember the mode for each program</span><span lang="vi">Nhớ chế độ cho từng chương trình</span></b>
+              <small><span lang="en">Switch in a program and Imunikee switches back whenever that program comes to the front. A program used for the first time keeps the current mode. To leave a program alone completely, add an Off rule under Output.</span><span lang="vi">Khi bạn chuyển chế độ trong một chương trình, Imunikee sẽ tự chuyển lại chế độ đó mỗi khi bạn quay lại chương trình ấy. Chương trình dùng lần đầu giữ chế độ hiện tại. Muốn Imunikee bỏ qua hẳn một chương trình, hãy thêm quy tắc Tắt trong mục Xuất chữ.</span></small></div>
+              <input type="checkbox" class="switch" id="per-app"></div>
+          </div>
+          <details class="list" id="app-modes-box">
+            <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Remembered programs</span><span lang="vi">Các chương trình đã nhớ</span> <span class="count" id="app-count">0</span></summary>
+            <div class="table-well"><table><tbody id="app-modes"></tbody></table></div>
+            <button id="forget-apps" class="ghost"><span lang="en">Forget all</span><span lang="vi">Quên tất cả</span></button>
+          </details>
+        </div>
+        <div class="group" id="indicator">
+          <h3><span lang="en">Mode indicator</span><span lang="vi">Báo chế độ gõ</span></h3>
+          <div class="rows">
+            <div class="item"><span class="ind-badge vi" aria-hidden="true">V</span>
+              <div class="label"><b><span lang="en">Show V or E when the mode switches</span><span lang="vi">Hiện chữ V hoặc E khi chuyển chế độ</span></b>
+                <small><span lang="en">A red V (Vietnamese) or a blue E (English) appears for a moment, then fades.</span><span lang="vi">Chữ V đỏ (Tiếng Việt) hoặc E xanh (English) hiện lên một lát rồi mờ dần.</span></small></div>
+              <input type="checkbox" class="switch" id="ind-flash"></div>
+            <div class="item sub" data-parent="flash"><div class="label"><b><span lang="en">Where</span><span lang="vi">Vị trí</span></b>
+                <small><span lang="en">Programs without a standard text cursor (most browsers) show it in the middle of the window.</span><span lang="vi">Chương trình không có con trỏ chuẩn (phần lớn trình duyệt) sẽ hiện ở giữa cửa sổ.</span></small></div>
+              <div class="seg" data-ind="flashPosition" role="radiogroup" aria-label="Where" data-vi-aria-label="Vị trí">
+                <button role="radio" data-value="caret"><span lang="en">At the cursor</span><span lang="vi">Cạnh con trỏ</span></button>
+                <button role="radio" data-value="window"><span lang="en">Window</span><span lang="vi">Giữa cửa sổ</span></button>
+                <button role="radio" data-value="screen"><span lang="en">Screen</span><span lang="vi">Giữa màn hình</span></button>
+              </div></div>
+            <div class="item sub" data-parent="flash"><div class="label"><b><span lang="en">Size</span><span lang="vi">Cỡ</span></b></div>
+              <div class="seg" data-ind="flashSize" data-num role="radiogroup" aria-label="Size" data-vi-aria-label="Cỡ">
+                <button role="radio" data-value="40"><span lang="en">Small</span><span lang="vi">Nhỏ</span></button>
+                <button role="radio" data-value="56"><span lang="en">Medium</span><span lang="vi">Vừa</span></button>
+                <button role="radio" data-value="80"><span lang="en">Large</span><span lang="vi">Lớn</span></button>
+              </div></div>
+            <div class="item sub" data-parent="flash"><div class="label"><b><span lang="en">How long</span><span lang="vi">Thời gian</span></b></div>
+              <div class="seg" data-ind="flashMs" data-num role="radiogroup" aria-label="How long" data-vi-aria-label="Thời gian">
+                <button role="radio" data-value="400"><span lang="en">Short</span><span lang="vi">Ngắn</span></button>
+                <button role="radio" data-value="700"><span lang="en">Medium</span><span lang="vi">Vừa</span></button>
+                <button role="radio" data-value="1500"><span lang="en">Long</span><span lang="vi">Lâu</span></button>
+              </div></div>
+            <div class="item"><span class="ind-edge" aria-hidden="true"></span>
+              <div class="label"><b><span lang="en">Coloured edge on the window you type in</span><span lang="vi">Viền màu trên cửa sổ đang gõ</span></b>
+                <small><span lang="en">A thin line along the window in front, red while typing Vietnamese. With Both, it turns blue in English.</span><span lang="vi">Một đường mỏng dọc cửa sổ phía trước, màu đỏ khi đang gõ tiếng Việt. Chọn Cả hai thì chuyển sang xanh khi gõ English.</span></small></div>
+              <div class="seg" data-ind="edge" role="radiogroup" aria-label="Coloured edge" data-vi-aria-label="Viền màu">
+                <button role="radio" data-value="off"><span lang="en">Off</span><span lang="vi">Tắt</span></button>
+                <button role="radio" data-value="vietnamese">Tiếng Việt</button>
+                <button role="radio" data-value="both"><span lang="en">Both</span><span lang="vi">Cả hai</span></button>
+              </div></div>
+            <div class="item sub" data-parent="edge"><div class="label"><b><span lang="en">Edge</span><span lang="vi">Cạnh</span></b></div>
+              <div class="seg" data-ind="edgeSide" role="radiogroup" aria-label="Edge" data-vi-aria-label="Cạnh">
+                <button role="radio" data-value="bottom"><span lang="en">Bottom</span><span lang="vi">Dưới</span></button>
+                <button role="radio" data-value="top"><span lang="en">Top</span><span lang="vi">Trên</span></button>
+              </div></div>
+            <div class="item sub" data-parent="edge"><div class="label"><b><span lang="en">Thickness</span><span lang="vi">Độ dày</span></b></div>
+              <div class="seg" data-ind="edgePx" data-num role="radiogroup" aria-label="Thickness" data-vi-aria-label="Độ dày">
+                <button role="radio" data-value="2"><span lang="en">Thin</span><span lang="vi">Mỏng</span></button>
+                <button role="radio" data-value="3"><span lang="en">Medium</span><span lang="vi">Vừa</span></button>
+                <button role="radio" data-value="5"><span lang="en">Thick</span><span lang="vi">Dày</span></button>
+              </div></div>
+            <div class="item"><svg class="ic lead"><use href="#i-sound"/></svg>
+              <div class="label"><b><span lang="en">Sound when the mode switches</span><span lang="vi">Âm báo khi chuyển chế độ</span></b>
+                <small><span lang="en">A short chime: rising for Vietnamese, falling for English.</span><span lang="vi">Một tiếng ngắn: lên giọng khi sang Tiếng Việt, xuống giọng khi sang English.</span></small></div>
+              <input type="checkbox" class="switch" id="ind-sound"></div>
+            <div class="item sub" data-parent="sound"><div class="label"><b><span lang="en">Volume</span><span lang="vi">Âm lượng</span></b></div>
+              <input type="range" id="ind-volume" min="5" max="100" step="5" aria-label="Volume" data-vi-aria-label="Âm lượng"></div>
+            <div class="item"><div class="label"><b><span lang="en">Also when a program's mode comes back by itself</span><span lang="vi">Cả khi tự chuyển theo chương trình</span></b>
+                <small><span lang="en">Flash and sound when Imunikee switches to the mode remembered for the program you go to.</span><span lang="vi">Báo cả khi Imunikee tự chuyển về chế độ đã nhớ của chương trình bạn chuyển sang.</span></small></div>
+              <input type="checkbox" class="switch" id="ind-auto"></div>
+            <div class="item"><div class="label"><b><span lang="en">Try it</span><span lang="vi">Thử xem</span></b>
+                <small><span lang="en">Shows the indicator for the current mode, as set above.</span><span lang="vi">Báo chế độ đang dùng theo cách đã chọn ở trên.</span></small></div>
+              <button id="ind-try"><span lang="en">Try it</span><span lang="vi">Thử</span></button></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Startup</span><span lang="vi">Khởi động</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Start Imunikee with Windows</span><span lang="vi">Chạy Imunikee cùng Windows</span></b></div><input type="checkbox" class="switch" id="autostart"></div>
+            <div class="item"><div class="label"><b><span lang="en">Show this window when Imunikee starts</span><span lang="vi">Hiện cửa sổ này khi Imunikee khởi động</span></b>
+              <small><span lang="en">Otherwise it starts in the tray.</span><span lang="vi">Nếu không, Imunikee chỉ chạy ở khay hệ thống.</span></small></div><input type="checkbox" class="switch" id="show-on-start"></div>
+          </div>
+        </div>
+        <details class="list" id="shortcuts-box">
+          <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Shortcuts</span><span lang="vi">Phím tắt</span> <span class="count" id="shortcuts-state"></span></summary>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Ctrl + Shift + F-key shortcuts</span><span lang="vi">Phím tắt Ctrl + Shift + F</span></b>
+              <small><span lang="en"><kbd>F5</kbd> settings · <kbd>F6</kbd> toolkit · <kbd>F9</kbd> convert the clipboard · <kbd>F1</kbd>–<kbd>F4</kbd> pick a charset, set below</span><span lang="vi"><kbd>F5</kbd> cài đặt · <kbd>F6</kbd> công cụ · <kbd>F9</kbd> chuyển mã clipboard · <kbd>F1</kbd>–<kbd>F4</kbd> chọn bảng mã (đặt bên dưới)</span></small></div>
+              <input type="checkbox" class="switch" id="shortcuts"></div>
+          </div>
+          <div class="rows" id="slots"></div>
         </details>
-      </fieldset>
-      <fieldset>
-        <legend>Startup</legend>
-        <label class="check"><input type="checkbox" id="autostart"> Start Imunikee with Windows</label>
-        <label class="check"><input type="checkbox" id="show-on-start"> Show this window when Imunikee starts</label>
-      </fieldset>
-      <fieldset>
-        <legend>Shortcuts</legend>
-        <label class="check"><input type="checkbox" id="shortcuts"> Enable Ctrl+Shift+F-key shortcuts</label>
-        <p class="hint">F5 settings · F6 toolkit · F9 convert clipboard · F1–F4 pick a charset:</p>
-        <div class="slots" id="slots"></div>
-      </fieldset>
-    </section>
+      </section>
 
-    <!-- Typing -->
-    <section id="tab-typing" class="tab">
-      <fieldset>
-        <legend>Typing rules</legend>
-        <label class="check"><input type="checkbox" data-opt="freeMarking"> Free marking <em>(gõ tự do)</em>: marks and tones may be typed at the end of the word</label>
-        <label class="check"><input type="checkbox" data-opt="modernStyle"> Modern tone placement: hoà, khoẻ, thuý (instead of hòa, khỏe, thúy)</label>
-        <label class="check"><input type="checkbox" data-opt="toneNextToVowel"> Accept tone keys only right after a vowel</label>
-        <label class="check"><input type="checkbox" data-opt="telexBrackets"> Telex: <kbd>[</kbd> <kbd>]</kbd> type ơ and ư</label>
-      </fieldset>
-      <fieldset>
-        <legend>Macros</legend>
-        <label class="check"><input type="checkbox" data-opt="macroEnabled"> Expand macros (abbreviations)</label>
-        <label class="check"><input type="checkbox" data-opt="alwaysMacro"> Expand macros in English mode too</label>
-      </fieldset>
-      <fieldset>
-        <legend>Try it</legend>
-        <p class="hint">Type here to test your settings (Imunikee must be in Vietnamese mode).</p>
-        <textarea id="try" rows="3" placeholder="Vieejt Nam — Tieesng Vieejt"></textarea>
-      </fieldset>
-    </section>
+      <!-- Typing -->
+      <section id="tab-typing" class="tab">
+        <div class="group">
+          <h3><span lang="en">Typing rules</span><span lang="vi">Quy tắc gõ</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Free marking</span><span lang="vi">Gõ tự do</span></b>
+              <small><span lang="en">Gõ tự do: marks and tones may be typed at the end of the word.</span><span lang="vi">Cho phép gõ dấu và thanh ở cuối từ.</span></small></div><input type="checkbox" class="switch" data-opt="freeMarking"></div>
+            <div class="item"><div class="label"><b><span lang="en">Modern tone placement</span><span lang="vi">Đặt dấu kiểu mới</span></b>
+              <small><span lang="en">hoà, khoẻ, thuý instead of hòa, khỏe, thúy.</span><span lang="vi">hoà, khoẻ, thuý thay vì hòa, khỏe, thúy.</span></small></div><input type="checkbox" class="switch" data-opt="modernStyle"></div>
+            <div class="item"><div class="label"><b><span lang="en">Tone keys only right after a vowel</span><span lang="vi">Chỉ nhận phím dấu ngay sau nguyên âm</span></b></div><input type="checkbox" class="switch" data-opt="toneNextToVowel"></div>
+            <div class="item"><div class="label"><b><span lang="en">Telex brackets</span><span lang="vi">Gõ ngoặc vuông trong Telex</span></b>
+              <small><span lang="en"><kbd>[</kbd> and <kbd>]</kbd> type ơ and ư.</span><span lang="vi"><kbd>[</kbd> và <kbd>]</kbd> gõ ra ơ và ư.</span></small></div><input type="checkbox" class="switch" data-opt="telexBrackets"></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Macros</span><span lang="vi">Gõ tắt</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Expand macros</span><span lang="vi">Bật gõ tắt</span></b>
+              <small><span lang="en">Abbreviations are replaced as you type. Edit them under Macros.</span><span lang="vi">Từ viết tắt được thay ngay khi bạn gõ. Sửa danh sách trong mục Gõ tắt.</span></small></div><input type="checkbox" class="switch" data-opt="macroEnabled"></div>
+            <div class="item"><div class="label"><b><span lang="en">Expand macros in English mode too</span><span lang="vi">Gõ tắt cả khi ở chế độ English</span></b></div><input type="checkbox" class="switch" data-opt="alwaysMacro"></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Try it</span><span lang="vi">Gõ thử</span></h3>
+          <p class="note"><span lang="en">Type here to test your settings. Imunikee must be in Vietnamese mode.</span><span lang="vi">Gõ vào đây để thử cài đặt. Imunikee phải đang ở chế độ Tiếng Việt.</span></p>
+          <textarea id="try" rows="3" placeholder="Vieejt Nam — Tieesng Vieejt"></textarea>
+        </div>
+      </section>
 
-    <!-- Output & clipboard -->
-    <section id="tab-output" class="tab">
-      <fieldset>
-        <legend>How Imunikee types</legend>
-        <label class="radio block"><input type="radio" name="output" value="direct">
-          <span><b>Type directly</b> (recommended)<br><small>Unicode characters are sent as keystrokes. Your clipboard is never touched.</small></span></label>
-        <label class="radio block"><input type="radio" name="output" value="clipboard">
-          <span><b>Paste via the clipboard</b><br><small>For programs that mishandle direct Unicode input, and for legacy charsets (TCVN3, VNI…).
-          Your clipboard is saved first and put back afterwards, in every format (text, images, files, rich text); the temporary text is kept out of clipboard history.
-          If you copy something in the meantime, your new copy is kept. If a program does not accept the paste, the text is typed directly instead.</small></span></label>
-      </fieldset>
-      <div class="grid2">
-        <label class="field"><span>Paste key</span>
-          <select id="paste-key"><option value="ctrl-v">Ctrl + V</option><option value="shift-insert">Shift + Insert (terminals, older programs)</option></select></label>
-        <label class="check pad"><input type="checkbox" id="notify"> Show clipboard problems in the tray tooltip</label>
-      </div>
-      <fieldset>
-        <legend>Per-program rules</legend>
-        <p class="hint">Override the output for specific programs, or switch Imunikee off in them (for example games or remote desktops).</p>
-        <table class="rules"><thead><tr><th>Program</th><th>Imunikee</th><th></th></tr></thead><tbody id="rules"></tbody></table>
-        <form id="rule-form" class="row">
-          <input id="rule-exe" placeholder="program.exe" autocomplete="off" spellcheck="false">
-          <select id="rule-mode"><option value="direct">Type directly</option><option value="clipboard">Paste via clipboard</option><option value="off">Off</option></select>
-          <button type="submit">Add rule</button>
-        </form>
-      </fieldset>
-      <fieldset>
-        <legend>Recent problems</legend>
-        <ul id="notices" class="notices"></ul>
-        <button id="clear-notices" class="link">Clear</button>
-      </fieldset>
-    </section>
+      <!-- Output -->
+      <section id="tab-output" class="tab">
+        <div class="group">
+          <h3><span lang="en">How Imunikee types</span><span lang="vi">Cách Imunikee xuất chữ</span></h3>
+          <div class="cards wide">
+            <label class="card"><input type="radio" name="output" value="direct">
+              <span class="card-title"><span lang="en">Type directly</span><span lang="vi">Gõ trực tiếp</span> <span class="tag"><span lang="en">Recommended</span><span lang="vi">Khuyên dùng</span></span><svg class="ic tick"><use href="#i-check"/></svg></span>
+              <small><span lang="en">Unicode characters are sent as keystrokes. Your clipboard is never touched.</span><span lang="vi">Chữ Unicode được gửi đi như phím gõ. Clipboard của bạn không bị động đến.</span></small></label>
+            <label class="card"><input type="radio" name="output" value="clipboard">
+              <span class="card-title"><span lang="en">Paste via the clipboard</span><span lang="vi">Dán qua clipboard</span><svg class="ic tick"><use href="#i-check"/></svg></span>
+              <small><span lang="en">For programs that mishandle direct input, and for legacy charsets (TCVN3, VNI…). Your clipboard is saved first and put back afterwards in every format, and the temporary text stays out of clipboard history. If a program does not accept the paste, the text is typed directly instead.</span><span lang="vi">Dành cho chương trình không nhận đúng chữ gõ trực tiếp, và cho các bảng mã cũ (TCVN3, VNI…). Nội dung clipboard của bạn được cất đi trước rồi trả lại sau, đủ mọi định dạng, và đoạn chữ tạm không vào lịch sử clipboard. Nếu chương trình không nhận lệnh dán, chữ sẽ được gõ trực tiếp.</span></small></label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Clipboard</h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Paste key</span><span lang="vi">Phím dán</span></b>
+              <small><span lang="en">Shift + Insert suits terminals and older programs.</span><span lang="vi">Shift + Insert hợp với cửa sổ dòng lệnh và các chương trình cũ.</span></small></div>
+              <select id="paste-key"><option value="ctrl-v">Ctrl + V</option><option value="shift-insert">Shift + Insert</option></select></div>
+            <div class="item"><div class="label"><b><span lang="en">Show clipboard problems in the tray tooltip</span><span lang="vi">Báo lỗi clipboard ở chú thích biểu tượng khay</span></b></div><input type="checkbox" class="switch" id="notify"></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Per-program rules</span><span lang="vi">Quy tắc theo chương trình</span></h3>
+          <p class="note"><span lang="en">Override the output for specific programs, or switch Imunikee off in them (for example games or remote desktops).</span><span lang="vi">Đặt cách xuất chữ riêng cho từng chương trình, hoặc tắt Imunikee trong đó (ví dụ trò chơi, máy tính từ xa).</span></p>
+          <div class="table-well"><table class="rules"><thead><tr><th><span lang="en">Program</span><span lang="vi">Chương trình</span></th><th>Imunikee</th><th></th></tr></thead><tbody id="rules"></tbody></table></div>
+          <form id="rule-form" class="line">
+            <input id="rule-exe" placeholder="program.exe" data-vi-placeholder="chuong-trinh.exe" autocomplete="off" spellcheck="false">
+            <select id="rule-mode"><option value="direct" data-vi="Gõ trực tiếp">Type directly</option><option value="clipboard" data-vi="Dán qua clipboard">Paste via clipboard</option><option value="off" data-vi="Tắt">Off</option></select>
+            <button type="submit"><span lang="en">Add rule</span><span lang="vi">Thêm quy tắc</span></button>
+          </form>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Recent problems</span><span lang="vi">Sự cố gần đây</span></h3>
+          <div class="rows"><ul id="notices" class="notices"></ul></div>
+          <div class="line"><button id="clear-notices" class="ghost"><span lang="en">Clear</span><span lang="vi">Xoá</span></button></div>
+        </div>
+      </section>
 
-    <!-- Macros -->
-    <section id="tab-macros" class="tab">
-      <div class="row between">
-        <label class="check"><input type="checkbox" data-opt="macroEnabled"> Expand macros</label>
-        <div class="row"><button id="import">Import…</button><button id="export">Export…</button></div>
-      </div>
-      <form id="macro-form" class="row">
-        <input id="macro-key" placeholder="Abbreviation, e.g. vn" maxlength="15" autocomplete="off" spellcheck="false">
-        <textarea id="macro-text" class="grow" rows="1" placeholder="Replacement, e.g. Việt Nam" maxlength="1023" autocomplete="off" data-placeholders></textarea>
-        <button type="submit" id="macro-add">Add</button>
-      </form>
-      <p class="hint" id="macro-tip">For long or multi-line text, write it in another program (Notepad, Word…), then copy and paste it into the box. Line breaks are kept.</p>
-      <div class="chips" id="ph-chips"></div>
-      <input id="macro-filter" type="search" placeholder="Search macros">
-      <div class="scroll"><table class="macros"><thead><tr><th>Abbreviation</th><th>Replacement</th><th></th></tr></thead><tbody id="macros"></tbody></table></div>
-      <p class="hint">Type the abbreviation and then a space or punctuation. Case follows what you typed: <b>vn</b> → Việt Nam, <b>VN</b> → VIỆT NAM.</p>
+      <!-- Macros -->
+      <section id="tab-macros" class="tab">
+        <div class="group">
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Expand macros</span><span lang="vi">Bật gõ tắt</span></b>
+              <small><span lang="en">Type an abbreviation, then a space or punctuation. Case follows what you typed: <b>vn</b> → Việt Nam, <b>VN</b> → VIỆT NAM.</span><span lang="vi">Gõ từ viết tắt rồi gõ dấu cách hoặc dấu câu. Chữ hoa theo cách bạn gõ: <b>vn</b> → Việt Nam, <b>VN</b> → VIỆT NAM.</span></small></div>
+              <input type="checkbox" class="switch" data-opt="macroEnabled"></div>
+            <div class="item"><div class="label"><b><span lang="en">Macro library</span><span lang="vi">Thư viện gõ tắt</span></b>
+              <small><span lang="en">Abbreviations and placeholders together, as one JSON file. UniKey .txt lists import too.</span><span lang="vi">Từ gõ tắt và biến được lưu chung trong một tệp JSON. Nhập được cả danh sách .txt của UniKey.</span></small></div>
+              <div class="line tight"><button id="import"><span lang="en">Import…</span><span lang="vi">Nhập…</span></button><button id="export"><span lang="en">Export…</span><span lang="vi">Xuất…</span></button></div></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Abbreviations</span><span lang="vi">Từ gõ tắt</span></h3>
+          <form id="macro-form" class="line top">
+            <input id="macro-key" placeholder="Abbreviation, e.g. vn" data-vi-placeholder="Từ viết tắt, ví dụ: vn" maxlength="15" autocomplete="off" spellcheck="false">
+            <textarea id="macro-text" class="grow" rows="1" placeholder="Replacement, e.g. Việt Nam" data-vi-placeholder="Thay bằng, ví dụ: Việt Nam" maxlength="1023" autocomplete="off" data-placeholders></textarea>
+            <button type="submit" id="macro-add" class="primary"></button>
+          </form>
+          <p class="note" id="macro-tip"><span lang="en">For long or multi-line text, write it in another program, then copy and paste it into the box. Line breaks are kept.</span><span lang="vi">Với đoạn chữ dài hoặc nhiều dòng, hãy soạn ở chương trình khác rồi sao chép và dán vào ô. Các dòng được giữ nguyên.</span></p>
+          <div class="chips" id="ph-chips"></div>
+          <details class="list" id="macro-list">
+            <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Abbreviation list</span><span lang="vi">Danh sách từ gõ tắt</span> <span class="count" id="macro-count">0</span></summary>
+            <input id="macro-filter" type="search" placeholder="Search abbreviations" data-vi-placeholder="Tìm từ gõ tắt">
+            <div class="table-well"><table class="macros"><thead><tr><th><span lang="en">Abbreviation</span><span lang="vi">Viết tắt</span></th><th><span lang="en">Replacement</span><span lang="vi">Thay bằng</span></th><th></th></tr></thead><tbody id="macros"></tbody></table></div>
+          </details>
+        </div>
 
-      <h3 class="section">Dynamic placeholders</h3>
-      <p class="hint">Put a placeholder in a replacement as <b>[Name]</b>, for example <b>Kính gửi [CustomerName]</b>. It is filled in each time the macro expands.
-        A value can use other placeholders too.</p>
-      <details class="help">
-        <summary>Dates, cursor, clipboard and questions</summary>
-        <dl>
-          <dt><code>{Now:format}</code></dt>
-          <dd>The date or time: <code>yyyy</code> year, <code>MM</code> month, <code>dd</code> day, <code>HH</code> hour, <code>mm</code> minute, <code>ss</code> second;
-            <code>hh</code> + <code>tt</code> 12-hour time (9:07 PM), <code>ddd</code>/<code>dddd</code> weekday, <code>MMM</code>/<code>MMMM</code> month name.
-            Text in quotes is kept: <code>{Now:'ngày' d 'tháng' M}</code>.</dd>
-          <dt><code>{Now:format|vi}</code></dt>
-          <dd>Vietnamese names: <code>{Now:dddd, dd/MM/yyyy|vi}</code> → Thứ Bảy, 05/12/2026; <code>ddd</code> → T7; <code>tt</code> → SA/CH. English is the default (<code>|en</code>).</dd>
-          <dt><code>{Now+1d:format}</code></dt>
-          <dd>Another day or time: <code>+1d</code> tomorrow, <code>-1d</code> yesterday, <code>+1w</code> week, <code>+1M</code> month, <code>+1y</code> year, <code>+2h</code> hours, <code>+30m</code> minutes; combine them: <code>+1M-1d</code>.</dd>
-          <dt><code>[Cursor]</code></dt>
-          <dd>Where the cursor goes after the text is put in (the space or punctuation that ended the abbreviation is then left out).</dd>
-          <dt><code>[Clipboard]</code></dt>
-          <dd>The text you have copied.</dd>
-          <dt><code>[?Question]</code></dt>
-          <dd>Asks you when the macro expands, e.g. <code>[?Tên khách]</code>. The same question used twice is asked once. Esc leaves the abbreviation as typed.</dd>
-        </dl>
-      </details>
-      <form id="ph-form" class="row">
-        <input id="ph-name" placeholder="Name, e.g. CustomerName" maxlength="32" autocomplete="off" spellcheck="false">
-        <input id="ph-value" class="grow" placeholder="Value, e.g. Andrew Ng. or {Now:dd/MM/yyyy}" maxlength="1023" autocomplete="off" spellcheck="false" data-placeholders>
-        <button type="submit" id="ph-add">Add</button>
-      </form>
-      <div class="scroll"><table class="placeholders"><thead><tr><th>Name</th><th>Value</th><th>Right now</th><th></th></tr></thead><tbody id="placeholders"></tbody></table></div>
-    </section>
+        <div class="group">
+          <h3><span lang="en">Dynamic placeholders</span><span lang="vi">Biến động</span></h3>
+          <p class="note"><span lang="en">Put a placeholder in a replacement as <b>[Name]</b>, for example <b>Kính gửi [CustomerName]</b>. It is filled in each time the macro expands. A value can use other placeholders too.</span><span lang="vi">Đặt biến vào nội dung thay thế dưới dạng <b>[Tên]</b>, ví dụ <b>Kính gửi [CustomerName]</b>. Biến được điền mỗi lần từ gõ tắt được thay. Giá trị của biến cũng có thể dùng biến khác.</span></p>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-calendar"/></svg>
+              <div class="label"><b><span lang="en">Date and time formats (in Vietnamese)</span><span lang="vi">Hướng dẫn định dạng ngày giờ</span></b>
+                <small><span lang="en">Every format code with live examples, Vietnamese day and month names, and ready-made samples to copy.</span><span lang="vi">Mọi mã định dạng kèm ví dụ theo giờ hiện tại, tên thứ và tháng tiếng Việt, và các mẫu có sẵn để sao chép.</span></small></div>
+              <button class="open-guide"><span lang="en">Open guide</span><span lang="vi">Mở hướng dẫn</span></button></div>
+          </div>
+          <details class="help">
+            <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Dates, cursor, clipboard and questions</span><span lang="vi">Ngày giờ, con trỏ, clipboard và câu hỏi</span></summary>
+            <dl>
+              <dt><code>{Now:format}</code></dt>
+              <dd><span lang="en">The date or time: <code>yyyy</code> year, <code>MM</code> month, <code>dd</code> day, <code>HH</code> hour, <code>mm</code> minute, <code>ss</code> second;
+                <code>hh</code> + <code>tt</code> 12-hour time (9:07 PM), <code>ddd</code>/<code>dddd</code> weekday, <code>MMM</code>/<code>MMMM</code> month name.
+                Text in quotes is kept: <code>{Now:'ngày' d 'tháng' M}</code>.</span><span lang="vi">Ngày hoặc giờ: <code>yyyy</code> năm, <code>MM</code> tháng, <code>dd</code> ngày, <code>HH</code> giờ, <code>mm</code> phút, <code>ss</code> giây;
+                <code>hh</code> + <code>tt</code> giờ 12 tiếng (9:07 CH), <code>ddd</code>/<code>dddd</code> thứ, <code>MMM</code>/<code>MMMM</code> tên tháng.
+                Chữ trong dấu nháy đơn được giữ nguyên: <code>{Now:'ngày' d 'tháng' M}</code>.</span></dd>
+              <dt><code>{Now:format|vi}</code></dt>
+              <dd><span lang="en">Vietnamese names: <code>{Now:dddd, dd/MM/yyyy|vi}</code> → Thứ Bảy, 05/12/2026; <code>ddd</code> → T7; <code>tt</code> → SA/CH. English is the default (<code>|en</code>).</span><span lang="vi">Tên tiếng Việt: <code>{Now:dddd, dd/MM/yyyy|vi}</code> → Thứ Bảy, 05/12/2026; <code>ddd</code> → T7; <code>tt</code> → SA/CH. Mặc định là tiếng Anh (<code>|en</code>).</span></dd>
+              <dt><code>{Now+1d:format}</code></dt>
+              <dd><span lang="en">Another day or time: <code>+1d</code> tomorrow, <code>-1d</code> yesterday, <code>+1w</code> week, <code>+1M</code> month, <code>+1y</code> year, <code>+2h</code> hours, <code>+30m</code> minutes; combine them: <code>+1M-1d</code>.</span><span lang="vi">Ngày giờ khác: <code>+1d</code> ngày mai, <code>-1d</code> hôm qua, <code>+1w</code> tuần sau, <code>+1M</code> tháng sau, <code>+1y</code> năm sau, <code>+2h</code> giờ, <code>+30m</code> phút; ghép được: <code>+1M-1d</code>.</span></dd>
+              <dt><code>[Cursor]</code></dt>
+              <dd><span lang="en">Where the cursor goes after the text is put in (the space or punctuation that ended the abbreviation is then left out).</span><span lang="vi">Vị trí con trỏ sau khi chèn chữ (khi đó dấu cách hay dấu câu kết thúc từ viết tắt sẽ được bỏ đi).</span></dd>
+              <dt><code>[Clipboard]</code></dt>
+              <dd><span lang="en">The text you have copied.</span><span lang="vi">Đoạn chữ bạn đã sao chép.</span></dd>
+              <dt><code>[?Question]</code></dt>
+              <dd><span lang="en">Asks you when the macro expands, e.g. <code>[?Tên khách]</code>. The same question used twice is asked once. Esc leaves the abbreviation as typed.</span><span lang="vi">Hỏi bạn khi từ gõ tắt được thay, ví dụ <code>[?Tên khách]</code>. Cùng một câu hỏi dùng hai lần chỉ hỏi một lần. Bấm Esc để giữ nguyên từ viết tắt.</span></dd>
+            </dl>
+          </details>
+          <form id="ph-form" class="line">
+            <input id="ph-name" placeholder="Name, e.g. CustomerName" data-vi-placeholder="Tên, ví dụ: CustomerName" maxlength="32" autocomplete="off" spellcheck="false">
+            <input id="ph-value" class="grow" placeholder="Value, e.g. Andrew Ng. or {Now:dd/MM/yyyy}" data-vi-placeholder="Giá trị, ví dụ: Andrew Ng. hoặc {Now:dd/MM/yyyy}" maxlength="1023" autocomplete="off" spellcheck="false" data-placeholders>
+            <button type="submit" id="ph-add" class="primary"></button>
+          </form>
+          <details class="list" id="ph-list">
+            <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Placeholder list</span><span lang="vi">Danh sách biến</span> <span class="count" id="ph-count">0</span></summary>
+            <div class="table-well"><table class="placeholders"><thead><tr><th><span lang="en">Name</span><span lang="vi">Tên</span></th><th><span lang="en">Value</span><span lang="vi">Giá trị</span></th><th><span lang="en">Right now</span><span lang="vi">Lúc này</span></th><th></th></tr></thead><tbody id="placeholders"></tbody></table></div>
+          </details>
+        </div>
+      </section>
 
-    <!-- Toolkit -->
-    <section id="tab-toolkit" class="tab">
-      <div class="row conv">
-        <label class="field grow"><span>From</span><select id="tk-from"></select></label>
-        <button id="tk-swap" title="Swap" aria-label="Swap charsets">⇄</button>
-        <label class="field grow"><span>To</span><select id="tk-to"></select></label>
-      </div>
-      <div class="row">
-        <label class="check"><input type="checkbox" id="tk-tones"> Remove tones</label>
-        <label class="check"><input type="checkbox" id="tk-upper"> UPPERCASE</label>
-        <label class="check"><input type="checkbox" id="tk-lower"> lowercase</label>
-      </div>
-      <div class="grid2 tall">
-        <textarea id="tk-in" placeholder="Paste text here"></textarea>
-        <textarea id="tk-out" readonly placeholder="Result"></textarea>
-      </div>
-      <div class="row between">
-        <span class="hint" id="tk-status">Ctrl+Shift+F9 converts the clipboard with these settings.</span>
-        <div class="row actions"><button id="tk-copy">Copy result</button><button id="tk-clip" class="primary">Convert clipboard</button></div>
-      </div>
-    </section>
+      <!-- Toolkit -->
+      <section id="tab-toolkit" class="tab">
+        <div class="group">
+          <h3><span lang="en">Convert text between charsets</span><span lang="vi">Chuyển mã văn bản</span></h3>
+          <div class="line bottom">
+            <label class="field grow"><span><span lang="en">From</span><span lang="vi">Từ bảng mã</span></span><select id="tk-from"></select></label>
+            <button id="tk-swap" class="icon" title="Swap" data-vi-title="Đổi chiều" aria-label="Swap charsets" data-vi-aria-label="Đổi chiều"><svg class="ic"><use href="#i-toolkit"/></svg></button>
+            <label class="field grow"><span><span lang="en">To</span><span lang="vi">Sang bảng mã</span></span><select id="tk-to"></select></label>
+          </div>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Remove tones</span><span lang="vi">Bỏ dấu</span></b></div><input type="checkbox" class="switch" id="tk-tones"></div>
+            <div class="item"><div class="label"><b><span lang="en">UPPERCASE</span><span lang="vi">CHỮ HOA</span></b></div><input type="checkbox" class="switch" id="tk-upper"></div>
+            <div class="item"><div class="label"><b><span lang="en">lowercase</span><span lang="vi">chữ thường</span></b></div><input type="checkbox" class="switch" id="tk-lower"></div>
+          </div>
+          <div class="grid2">
+            <textarea id="tk-in" placeholder="Paste text here" data-vi-placeholder="Dán văn bản vào đây"></textarea>
+            <textarea id="tk-out" readonly placeholder="Result" data-vi-placeholder="Kết quả"></textarea>
+          </div>
+          <div class="line between">
+            <span class="note" id="tk-status"><span lang="en">Ctrl+Shift+F9 converts the clipboard with these settings.</span><span lang="vi">Ctrl+Shift+F9 chuyển mã clipboard theo các thiết lập này.</span></span>
+            <div class="line tight"><button id="tk-copy"><span lang="en">Copy result</span><span lang="vi">Sao chép kết quả</span></button><button id="tk-clip" class="primary"><span lang="en">Convert clipboard</span><span lang="vi">Chuyển mã clipboard</span></button></div>
+          </div>
+        </div>
+      </section>
 
-    <!-- About -->
-    <section id="tab-about" class="tab">
-      <h2>Imunikee <span id="version"></span></h2>
-      <p>Vietnamese input method. Rewritten in Rust and Tauri, after UniKey 3.62 by Phạm Kim Long.</p>
-      <ul class="facts">
-        <li id="elevated"></li>
-        <li>Runs as a single low-level keyboard hook inside Imunikee itself. No DLL is injected into other programs.</li>
-        <li>Settings and macros are stored in <code>%APPDATA%\Imunikee</code>.</li>
-      </ul>
-      <p class="hint">Licensed under the GNU General Public License, version 2 or later.</p>
-      <div class="row"><button id="hide">Close window</button><button id="quit" class="danger">Exit Imunikee</button></div>
-    </section>
+      <!-- Appearance -->
+      <section id="tab-appearance" class="tab">
+        <div class="group">
+          <h3><span lang="en">Theme</span><span lang="vi">Chủ đề màu</span></h3>
+          <div class="cards" id="themes"></div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Accent</span><span lang="vi">Màu nhấn</span></h3>
+          <p class="note"><span lang="en">Marks switches, the selected section and focus rings. The Tiếng Việt and English colours never change.</span><span lang="vi">Dùng cho công tắc, mục đang chọn và viền khi chọn. Màu của Tiếng Việt và English luôn giữ nguyên.</span></p>
+          <div class="swatches" id="accents" role="radiogroup" aria-label="Accent" data-vi-aria-label="Màu nhấn"></div>
+        </div>
+        <div class="group">
+          <h3><span lang="en">Density</span><span lang="vi">Kích thước</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Size of text and controls</span><span lang="vi">Cỡ chữ và nút bấm</span></b></div>
+              <div class="seg" id="density" role="radiogroup" aria-label="Density" data-vi-aria-label="Kích thước">
+                <button role="radio" data-value="dense"><span lang="en">Dense</span><span lang="vi">Nhỏ</span></button>
+                <button role="radio" data-value="compact"><span lang="en">Compact</span><span lang="vi">Vừa</span></button>
+                <button role="radio" data-value="standard"><span lang="en">Standard</span><span lang="vi">Lớn</span></button>
+              </div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="tab-about" class="tab">
+        <div class="hero">
+          <span class="badge big">V</span>
+          <div>
+            <div class="name">Imunikee</div>
+            <div class="sub" id="version"></div>
+            <p><span lang="en">Vietnamese typing for Windows, rewritten in Rust and Tauri from UniKey 3.62 by Phạm Kim Long.</span><span lang="vi">Bộ gõ tiếng Việt cho Windows, viết lại bằng Rust và Tauri từ UniKey 3.62 của Phạm Kim Long.</span></p>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3><span lang="en">This computer</span><span lang="vi">Máy tính này</span></h3>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-shield"/></svg><div class="label"><b id="elevated-title"></b><small id="elevated"></small></div></div>
+            <div class="item"><svg class="ic lead"><use href="#i-typing"/></svg><div class="label"><b><span lang="en">One keyboard hook, inside Imunikee</span><span lang="vi">Một móc bàn phím duy nhất, nằm trong Imunikee</span></b>
+              <small><span lang="en">No DLL is injected into other programs. Imunikee's own windows do their typing themselves.</span><span lang="vi">Không chèn DLL vào chương trình khác. Các cửa sổ của Imunikee tự xử lý việc gõ.</span></small></div></div>
+            <div class="item"><svg class="ic lead"><use href="#i-folder"/></svg><div class="label"><b><span lang="en">Settings and macros</span><span lang="vi">Cài đặt và gõ tắt</span></b><small><code>%APPDATA%\Imunikee</code></small></div>
+              <button id="open-folder"><span lang="en">Open folder</span><span lang="vi">Mở thư mục</span></button></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3><span lang="en">Privacy</span><span lang="vi">Quyền riêng tư</span></h3>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-lock"/></svg><div class="label"><b><span lang="en">Your typing stays on this computer</span><span lang="vi">Những gì bạn gõ chỉ ở trên máy này</span></b>
+              <small><span lang="en">Imunikee has no telemetry and never connects to the internet. Keys are handled in memory and nothing you type is saved. The clipboard is only used when you choose clipboard output, and it is put back afterwards.</span><span lang="vi">Imunikee không thu thập dữ liệu và không bao giờ kết nối Internet. Phím gõ chỉ được xử lý trong bộ nhớ và không được lưu lại. Clipboard chỉ được dùng khi bạn chọn dán qua clipboard, và luôn được trả lại như cũ.</span></small></div></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3><span lang="en">Keyboard shortcuts</span><span lang="vi">Phím tắt</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Switch Vietnamese / English</span><span lang="vi">Chuyển Tiếng Việt / English</span></b><small><span lang="en">Set under General.</span><span lang="vi">Đặt trong mục Chung.</span></small></div><span class="keys" id="sc-switch"></span></div>
+            <div class="item"><div class="label"><b><span lang="en">Open settings</span><span lang="vi">Mở cài đặt</span></b></div><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F5</kbd></span></div>
+            <div class="item"><div class="label"><b><span lang="en">Open the toolkit</span><span lang="vi">Mở công cụ</span></b></div><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F6</kbd></span></div>
+            <div class="item"><div class="label"><b><span lang="en">Convert the clipboard</span><span lang="vi">Chuyển mã clipboard</span></b><small><span lang="en">With the toolkit's charsets.</span><span lang="vi">Theo bảng mã đã chọn trong Công cụ.</span></small></div><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F9</kbd></span></div>
+            <div class="item"><div class="label"><b><span lang="en">Pick a charset</span><span lang="vi">Chọn bảng mã</span></b><small><span lang="en">The four set under General.</span><span lang="vi">Bốn bảng mã đặt trong mục Chung.</span></small></div><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F1</kbd>–<kbd>F4</kbd></span></div>
+          </div>
+          <p class="note" id="sc-off" hidden><span lang="en">The F-key shortcuts are off; turn them on under General.</span><span lang="vi">Các phím tắt F đang tắt; bật lại trong mục Chung.</span></p>
+        </div>
+
+        <div class="group">
+          <h3><span lang="en">Links</span><span lang="vi">Liên kết</span></h3>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-calendar"/></svg><div class="label"><b><span lang="en">Date and time formats</span><span lang="vi">Hướng dẫn định dạng ngày giờ</span></b><small><span lang="en">A guide in Vietnamese, with live examples.</span><span lang="vi">Hướng dẫn bằng tiếng Việt, có ví dụ theo giờ hiện tại.</span></small></div>
+              <button class="open-guide"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-code"/></svg><div class="label"><b><span lang="en">Source code</span><span lang="vi">Mã nguồn</span></b><small>github.com/bangpt/imunikee</small></div><button data-link="source"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-history"/></svg><div class="label"><b><span lang="en">What's new</span><span lang="vi">Có gì mới</span></b><small><span lang="en">Every change, newest first.</span><span lang="vi">Mọi thay đổi, mới nhất ở trên cùng.</span></small></div><button data-link="changes"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-flag"/></svg><div class="label"><b><span lang="en">Report a problem</span><span lang="vi">Báo lỗi</span></b><small><span lang="en">Opens a new issue on GitHub.</span><span lang="vi">Mở một báo lỗi mới trên GitHub.</span></small></div><button data-link="issue"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-scale"/></svg><div class="label"><b><span lang="en">Licence</span><span lang="vi">Giấy phép</span></b><small><span lang="en">GNU General Public License, version 2 or later.</span><span lang="vi">GNU General Public License, phiên bản 2 trở lên.</span></small></div><button data-link="license"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3><span lang="en">Credits</span><span lang="vi">Ghi công</span></h3>
+          <div class="rows">
+            <div class="item"><svg class="ic lead"><use href="#i-heart"/></svg><div class="label"><b>UniKey</b><small><span lang="en">The typing rules, charsets and macro format come from UniKey 3.62 by Phạm Kim Long.</span><span lang="vi">Quy tắc gõ, bảng mã và định dạng gõ tắt lấy từ UniKey 3.62 của Phạm Kim Long.</span></small></div><button data-link="unikey"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-palette"/></svg><div class="label"><b>Kitab</b><small><span lang="en">This window's design and themes follow Kitab by t21. Nord uses the Nord palette (MIT).</span><span lang="vi">Thiết kế và chủ đề màu của cửa sổ này theo Kitab của t21. Chủ đề Nord dùng bảng màu Nord (MIT).</span></small></div><button data-link="kitab"><span lang="en">Open</span><span lang="vi">Mở</span></button></div>
+            <div class="item"><svg class="ic lead"><use href="#i-code"/></svg><div class="label"><b><span lang="en">Built with</span><span lang="vi">Xây dựng bằng</span></b><small><span lang="en">Rust, Tauri and Microsoft Edge WebView2.</span><span lang="vi">Rust, Tauri và Microsoft Edge WebView2.</span></small></div></div>
+          </div>
+        </div>
+
+        <div class="line end">
+          <button id="hide"><span lang="en">Close window</span><span lang="vi">Đóng cửa sổ</span></button>
+          <button id="quit" class="danger"><span lang="en">Exit Imunikee</span><span lang="vi">Thoát Imunikee</span></button>
+        </div>
+      </section>
+    </div>
   </main>
 </div>
 <script src="typing.js"></script>

@@ -4,9 +4,16 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 const $ = (sel) => document.querySelector(sel);
 
-let vietnamese = false;
-window.typingEnabled = () => vietnamese;
-const followState = (s) => (vietnamese = !!s?.vietnamese);
+let state = null;
+window.typingEnabled = () => !!state?.vietnamese;
+window.imState = () => state;
+const followState = (s) => {
+  state = s;
+  if (s) {
+    Theme.apply(s.settings.appearance);
+    I18n.setLang(s.uiLang);
+  }
+};
 invoke("get_state").then(followState);
 listen("state", (ev) => followState(ev.payload));
 

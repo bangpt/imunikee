@@ -125,7 +125,7 @@ pub fn layout_of(hwnd: HWND) -> HKL {
     unsafe { GetKeyboardLayout(GetWindowThreadProcessId(hwnd, std::ptr::null_mut())) }
 }
 
-fn process_info(pid: u32) -> (String, bool) {
+pub(crate) fn process_info(pid: u32) -> (String, bool) {
     if pid == 0 {
         return (String::new(), false);
     }

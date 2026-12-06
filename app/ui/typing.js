@@ -3,8 +3,9 @@
 // and the question window. The page sets window.typingEnabled().
 (() => {
 const { invoke } = window.__TAURI__.core;
-// Keys typed into Imunikee's own window never reach the system keyboard hook
-// (WebView2), so the text fields here run the engine themselves.
+// Keys typed into Imunikee's own windows never reach the system keyboard
+// hook (WebView2 takes them first), so the text fields here run the engine
+// themselves.
 let typing = Promise.resolve();
 const NAV_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End",
   "PageUp", "PageDown", "Delete", "Tab", "Escape", "Enter"]);
@@ -14,13 +15,49 @@ const isTextField = (t) =>
 
 const BACKSPACE = "\b";
 
+// The switch key, for the same reason: Ctrl+Shift (pressed together and
+// released with nothing else in between) or Alt+Z, as the hook does it.
+// The page sets window.imState() to its last state snapshot.
+let armed = false;
+function toggleMode() {
+  const s = window.imState?.();
+  if (!s) return;
+  typing = typing.then(() => invoke("ui_reset"));
+  invoke("set_vietnamese", { on: !s.vietnamese }).catch(() => {});
+}
+document.addEventListener("keydown", (ev) => {
+  const key = window.imState?.()?.settings?.hook?.switchKey;
+  const cs = ev.key === "Control" || ev.key === "Shift";
+  if (key === "ctrl-shift") {
+    armed = cs && ((ev.ctrlKey && ev.shiftKey && !ev.altKey && !ev.metaKey) || armed);
+  } else if (key === "alt-z" && ev.code === "KeyZ" && ev.altKey && !ev.ctrlKey && !ev.shiftKey && !ev.metaKey) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (!ev.repeat) toggleMode();
+  }
+}, true);
+document.addEventListener("keyup", (ev) => {
+  if (armed && (ev.key === "Control" || ev.key === "Shift")) {
+    armed = false;
+    toggleMode();
+  }
+}, true);
+window.addEventListener("blur", () => (armed = false));
+
 /// Fields marked `data-placeholders` take [Name] and {Now:format} as typed:
-/// Telex would turn `[` into ơ and the `dd` of a date format into đ.
+/// Telex would turn `[` into ơ and the `dd` of a date format into đ. Text
+/// in quotes inside a format ('ngày') and a [?Question] are Vietnamese.
+/// Fields marked `data-format` hold a bare date format.
+const inQuotes = (s) => (s.match(/['"]/g) || []).length % 2 === 1;
 function typedAsIs(field, ch) {
+  const before = field.value.slice(0, field.selectionStart);
+  if ("format" in field.dataset) return !inQuotes(before);
   if (!("placeholders" in field.dataset)) return false;
   if ("[]{}".includes(ch)) return true;
-  const before = field.value.slice(0, field.selectionStart);
-  return before.lastIndexOf("[") > before.lastIndexOf("]") || before.lastIndexOf("{") > before.lastIndexOf("}");
+  const brace = before.lastIndexOf("{");
+  if (brace > before.lastIndexOf("}")) return !inQuotes(before.slice(brace));
+  const bracket = before.lastIndexOf("[");
+  return bracket > before.lastIndexOf("]") && before[bracket + 1] !== "?";
 }
 
 /// Apply what the engine returned for one key to a text field. `edit` is

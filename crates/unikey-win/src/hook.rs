@@ -86,7 +86,9 @@ impl HookState {
 
     fn toggle_mode(&mut self) {
         let on = !self.ctl.vietnamese();
+        crate::trace::log(|| format!("toggle -> {on}"));
         self.ctl.set_vietnamese_flag(on);
+        crate::indicator::notify(on, crate::indicator::Kind::Switch);
         self.engine.reset();
         self.remember_mode();
         (self.ctl.sink)(Event::ModeChanged(on));
@@ -125,6 +127,7 @@ impl HookState {
         };
         if want != current {
             self.ctl.set_vietnamese_flag(want);
+            crate::indicator::notify(want, crate::indicator::Kind::Auto);
             (self.ctl.sink)(Event::ModeChanged(want));
         }
     }
@@ -208,6 +211,7 @@ impl HookState {
             _ => {}
         }
         let key = VKey { vk, scan: k.scanCode as u16, extended: k.flags & LLKHF_EXTENDED != 0 };
+        crate::trace::log(|| format!("key vk={vk:#04x} up={up} armed={}", self.switch_armed));
 
         if keymap::is_modifier(vk) {
             if vk == VK_CAPITAL && !up && !self.down[idx] {

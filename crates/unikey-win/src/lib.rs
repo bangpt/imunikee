@@ -6,6 +6,7 @@
 pub mod clipboard;
 mod foreground;
 mod hook;
+mod indicator;
 pub mod input;
 mod keymap;
 mod paste;
@@ -64,6 +65,12 @@ pub fn is_elevated() -> bool {
     foreground::self_elevated()
 }
 
+/// Windows itself is shown in Vietnamese (its display language is vi-VN).
+pub fn windows_in_vietnamese() -> bool {
+    // LANG_VIETNAMESE is 0x2A, the low 10 bits of the language id.
+    unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() & 0x3FF == 0x2A }
+}
+
 /// Bring a window (by handle) to the front with the keyboard focus.
 pub fn activate_window(hwnd: isize) -> bool {
     foreground::activate(hwnd as windows_sys::Win32::Foundation::HWND)
@@ -120,6 +127,78 @@ pub struct AppRule {
     pub mode: AppMode,
 }
 
+/// Where the V/E badge appears when the mode switches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FlashPosition {
+    /// Next to the text cursor (the middle of the window when a program has
+    /// no system caret).
+    #[default]
+    Caret,
+    Window,
+    Screen,
+}
+
+/// When the coloured edge is drawn on the window being typed in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EdgeMode {
+    #[default]
+    Off,
+    /// Red, in Vietnamese mode only.
+    Vietnamese,
+    /// Red in Vietnamese mode, blue in English mode.
+    Both,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EdgeSide {
+    #[default]
+    Bottom,
+    Top,
+}
+
+/// The mode indicator: a badge that flashes when the mode switches, a
+/// coloured edge on the window being typed in, and a short sound.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct IndicatorConfig {
+    pub flash: bool,
+    pub flash_position: FlashPosition,
+    /// Badge size in pixels at 100 % scaling.
+    pub flash_size: u32,
+    /// How long the badge stays before it fades, in milliseconds.
+    pub flash_ms: u32,
+    /// Also flash (and sound) when a program's remembered mode switches by
+    /// itself as it comes to the front.
+    pub on_auto_switch: bool,
+    pub edge: EdgeMode,
+    pub edge_side: EdgeSide,
+    /// Edge thickness in pixels at 100 % scaling.
+    pub edge_px: u32,
+    pub sound: bool,
+    /// 0–100.
+    pub sound_volume: u32,
+}
+
+impl Default for IndicatorConfig {
+    fn default() -> Self {
+        IndicatorConfig {
+            flash: true,
+            flash_position: FlashPosition::Caret,
+            flash_size: 56,
+            flash_ms: 700,
+            on_auto_switch: true,
+            edge: EdgeMode::Off,
+            edge_side: EdgeSide::Bottom,
+            edge_px: 3,
+            sound: false,
+            sound_volume: 40,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct HookConfig {
@@ -133,6 +212,7 @@ pub struct HookConfig {
     /// Remember Vietnamese/English for each program and switch to it when
     /// that program comes to the front.
     pub per_app_mode: bool,
+    pub indicator: IndicatorConfig,
 }
 
 impl Default for HookConfig {
@@ -145,6 +225,7 @@ impl Default for HookConfig {
             app_rules: Vec::new(),
             shortcuts: true,
             per_app_mode: true,
+            indicator: IndicatorConfig::default(),
         }
     }
 }
@@ -230,6 +311,7 @@ impl Service {
             ignored: Mutex::new(Vec::new()),
             sink,
         });
+        indicator::start(&cfg, vietnamese);
         let (tx, rx) = mpsc::channel();
         let (c, w) = (ctl.clone(), worker.shared.clone());
         let thread = std::thread::Builder::new()
@@ -248,6 +330,7 @@ impl Service {
     }
 
     pub fn set_config(&self, cfg: HookConfig) {
+        indicator::configure(&cfg);
         *self.ctl.pending.lock().unwrap() = Some(cfg);
         self.poke();
     }
@@ -290,13 +373,23 @@ impl Service {
     /// Set the mode from the UI (does not emit `ModeChanged`). With
     /// per-program modes it is remembered for the program last in front.
     pub fn set_vietnamese(&self, on: bool) {
+        if self.ctl.vietnamese() != on {
+            indicator::notify(on, indicator::Kind::Switch);
+        }
         self.ctl.set_vietnamese_flag(on);
         self.poke();
+    }
+
+    /// Show the mode indicator as it is set up (the settings window's
+    /// "Try it" button).
+    pub fn preview_indicator(&self) {
+        indicator::notify(self.vietnamese(), indicator::Kind::Preview);
     }
 }
 
 impl Drop for Service {
     fn drop(&mut self) {
+        indicator::stop();
         unsafe { PostThreadMessageW(self.tid, WM_QUIT, 0, 0) };
         if let Some(t) = self.thread.take() {
             let _ = t.join();

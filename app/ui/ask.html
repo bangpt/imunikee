@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imunikee</title>
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body class="ask">
 <form id="form">
-  <p class="sub">Fill in for <b id="key"></b>:</p>
+  <p class="lead"><span lang="en">Fill in for</span><span lang="vi">Điền thông tin cho</span> <b id="key"></b>:</p>
   <div id="fields"></div>
-  <div class="row buttons">
-    <button type="button" id="cancel">Cancel</button>
-    <button type="submit" class="primary">Insert</button>
+  <div class="line buttons">
+    <button type="button" id="cancel"><span lang="en">Cancel</span><span lang="vi">Huỷ</span></button>
+    <button type="submit" class="primary"><span lang="en">Insert</span><span lang="vi">Chèn</span></button>
   </div>
 </form>
 <script src="typing.js"></script>

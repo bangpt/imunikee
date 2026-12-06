@@ -61,6 +61,17 @@ struct Snapshot {
     start_error: Option<String>,
     /// Other Vietnamese input methods running alongside.
     conflicts: Vec<String>,
+    /// Language of the windows: `en` or `vi` (see `Settings::language`).
+    ui_lang: &'static str,
+}
+
+/// The English or the Vietnamese text, by the interface language.
+fn tr(vi: bool, en: &'static str, viet: &'static str) -> &'static str {
+    if vi {
+        viet
+    } else {
+        en
+    }
 }
 
 fn id_of<T: Serialize>(t: &T) -> String {
@@ -91,6 +102,7 @@ fn snapshot(app: &AppHandle) -> Snapshot {
         elevated: unikey_win::is_elevated(),
         conflicts: unikey_win::conflicting_input_methods(),
         start_error,
+        ui_lang: if settings.vietnamese_ui() { "vi" } else { "en" },
         settings,
     }
 }
@@ -103,18 +115,29 @@ fn refresh(app: &AppHandle) {
         if let Ok(img) = Image::from_bytes(icon) {
             let _ = tray.set_icon(Some(img));
         }
-        let mode = if snap.vietnamese { "Tiếng Việt" } else { "English" };
-        let _ = tray.set_tooltip(Some(format!(
-            "Imunikee {} — {mode}\n{} · {}",
-            snap.version,
-            snap.settings.hook.engine.input_method.name(),
-            snap.settings.hook.engine.charset.name()
-        )));
+        let _ = tray.set_tooltip(Some(tooltip(&snap)));
         if let Ok(menu) = build_menu(app, &snap.settings, snap.vietnamese) {
             let _ = tray.set_menu(Some(menu));
         }
     }
+    let vi = snap.ui_lang == "vi";
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_title(tr(vi, "Imunikee Settings", "Cài đặt Imunikee"));
+    }
+    if let Some(w) = app.get_webview_window("ask") {
+        let _ = w.set_title(tr(vi, "Imunikee — fill in", "Imunikee — điền thông tin"));
+    }
     let _ = app.emit("state", snap);
+}
+
+/// The tray tooltip. English typing is plain, so the input method and the
+/// charset are only shown in Vietnamese mode.
+fn tooltip(snap: &Snapshot) -> String {
+    if !snap.vietnamese {
+        return format!("Imunikee {} — English", snap.version);
+    }
+    let e = &snap.settings.hook.engine;
+    format!("Imunikee {} — Tiếng Việt\n{} · {}", snap.version, e.input_method.name(), e.charset.name())
 }
 
 fn notice(app: &AppHandle, message: String) {
@@ -214,6 +237,41 @@ fn build_ask(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         }
     });
     Some(w)
+}
+
+/// The hook leaves Imunikee's own windows alone (they type Vietnamese
+/// themselves, see `ui_key`).
+fn ignore_own_windows(app: &AppHandle) {
+    let hwnds: Vec<isize> = ["main", "ask", "guide"]
+        .iter()
+        .filter_map(|l| app.get_webview_window(l))
+        .filter_map(|w| w.hwnd().ok())
+        .map(|h| h.0 as isize)
+        .collect();
+    if let Some(svc) = app.state::<AppState>().service.lock().unwrap().as_ref() {
+        svc.set_ignored_windows(hwnds);
+    }
+}
+
+/// The date and time format guide (Vietnamese), in its own window. Async:
+/// a window made from a synchronous command never loads on Windows.
+#[tauri::command]
+async fn open_guide(app: AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("guide") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, "guide", tauri::WebviewUrl::App("guide-datetime.html".into()))
+        .title("Imunikee — Hướng dẫn định dạng ngày giờ")
+        .inner_size(820.0, 720.0)
+        .min_inner_size(560.0, 400.0)
+        .center()
+        .build()
+        .map_err(|e| e.to_string())?;
+    ignore_own_windows(&app);
+    Ok(())
 }
 
 fn show_ask(app: &AppHandle, questions: usize) {
@@ -332,45 +390,46 @@ fn build_menu(app: &AppHandle, s: &Settings, vietnamese: bool) -> tauri::Result<
     let check = |id: &str, text: &str, on: bool| CheckMenuItem::with_id(app, id, text, true, on, None::<&str>);
     let item = |id: &str, text: &str, accel: Option<&str>| MenuItem::with_id(app, id, text, true, accel);
     let sep = || PredefinedMenuItem::separator(app);
+    let vi = s.vietnamese_ui();
 
     let im_items: Vec<CheckMenuItem<_>> = InputMethod::ALL
         .iter()
         .map(|m| check(&format!("im:{}", id_of(m)), m.name(), *m == s.hook.engine.input_method))
         .collect::<Result<_, _>>()?;
     let im_refs: Vec<&dyn tauri::menu::IsMenuItem<_>> = im_items.iter().map(|i| i as _).collect();
-    let input_menu = Submenu::with_items(app, "Input method", true, &im_refs)?;
+    let input_menu = Submenu::with_items(app, tr(vi, "Input method", "Kiểu gõ"), true, &im_refs)?;
 
     let cs_items: Vec<CheckMenuItem<_>> = Charset::ALL
         .iter()
         .map(|c| check(&format!("cs:{}", id_of(c)), c.name(), *c == s.hook.engine.charset))
         .collect::<Result<_, _>>()?;
     let cs_refs: Vec<&dyn tauri::menu::IsMenuItem<_>> = cs_items.iter().map(|i| i as _).collect();
-    let charset_menu = Submenu::with_items(app, "Charset", true, &cs_refs)?;
+    let charset_menu = Submenu::with_items(app, tr(vi, "Charset", "Bảng mã"), true, &cs_refs)?;
 
     let clip = s.hook.output == OutputMode::Clipboard;
     let output_menu = Submenu::with_items(
         app,
-        "Output",
+        tr(vi, "Output", "Cách xuất chữ"),
         true,
-        &[&check("out:direct", "Type directly (recommended)", !clip)?, &check("out:clipboard", "Paste via clipboard", clip)?],
+        &[&check("out:direct", tr(vi, "Type directly (recommended)", "Gõ trực tiếp (khuyên dùng)"), !clip)?, &check("out:clipboard", tr(vi, "Paste via clipboard", "Dán qua clipboard"), clip)?],
     )?;
 
     Menu::with_items(
         app,
         &[
-            &check("toggle", "Vietnamese typing", vietnamese)?,
+            &check("toggle", tr(vi, "Vietnamese typing", "Gõ tiếng Việt"), vietnamese)?,
             &sep()?,
             &input_menu,
             &charset_menu,
             &output_menu,
-            &check("macros", "Enable macros", s.hook.engine.macro_enabled)?,
+            &check("macros", tr(vi, "Enable macros", "Bật gõ tắt"), s.hook.engine.macro_enabled)?,
             &sep()?,
-            &item("panel", "Settings…", Some("Ctrl+Shift+F5"))?,
-            &item("toolkit", "Toolkit…", Some("Ctrl+Shift+F6"))?,
-            &item("convert", "Convert clipboard", Some("Ctrl+Shift+F9"))?,
+            &item("panel", tr(vi, "Settings…", "Cài đặt…"), Some("Ctrl+Shift+F5"))?,
+            &item("toolkit", tr(vi, "Toolkit…", "Công cụ…"), Some("Ctrl+Shift+F6"))?,
+            &item("convert", tr(vi, "Convert clipboard", "Chuyển mã clipboard"), Some("Ctrl+Shift+F9"))?,
             &sep()?,
-            &item("about", "About Imunikee", None)?,
-            &item("quit", "Exit", None)?,
+            &item("about", tr(vi, "About Imunikee", "Thông tin về Imunikee"), None)?,
+            &item("quit", tr(vi, "Exit", "Thoát"), None)?,
         ],
     )
 }
@@ -426,6 +485,14 @@ fn save_settings(app: AppHandle, settings: Settings) -> Result<(), String> {
 #[tauri::command]
 fn set_vietnamese(app: AppHandle, on: bool) {
     set_mode(&app, on);
+}
+
+/// Show the mode indicator once, with the settings in use.
+#[tauri::command]
+fn preview_indicator(app: AppHandle) {
+    if let Some(svc) = app.state::<AppState>().service.lock().unwrap().as_ref() {
+        svc.preview_indicator();
+    }
 }
 
 /// Save the macro library (macros and placeholders) and hand it to the hook.
@@ -512,6 +579,37 @@ fn ui_key(app: AppHandle, ch: String, shift: bool) -> Option<vnkey::Edit> {
         e.set_options(opts);
     }
     e.key(vnkey::KeyEvent { ch: c, shift, caps_lock: false })
+}
+
+/// Dark or light native title bar for the calling window (`None`: as Windows).
+#[tauri::command]
+fn set_window_theme(window: tauri::WebviewWindow, dark: Option<bool>) {
+    let _ = window.set_theme(dark.map(|d| if d { tauri::Theme::Dark } else { tauri::Theme::Light }));
+}
+
+/// Pages the About section links to; nothing else can be opened from the UI.
+const LINKS: &[(&str, &str)] = &[
+    ("source", "https://github.com/bangpt/imunikee"),
+    ("changes", "https://github.com/bangpt/imunikee/commits/main"),
+    ("issue", "https://github.com/bangpt/imunikee/issues/new"),
+    ("license", "https://github.com/bangpt/imunikee/blob/main/LICENSE"),
+    ("unikey", "https://www.unikey.org"),
+    ("kitab", "https://github.com/t21dev/kitab"),
+];
+
+/// Open one of `LINKS` in the default browser.
+#[tauri::command]
+fn open_link(which: String) -> Result<(), String> {
+    let url = LINKS.iter().find(|(k, _)| *k == which).map(|(_, u)| *u).ok_or("Unknown link.")?;
+    std::process::Command::new("explorer").arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Show `%APPDATA%\Imunikee` in Explorer.
+#[tauri::command]
+fn open_data_folder() -> Result<(), String> {
+    let dir = settings::dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::process::Command::new("explorer").arg(&dir).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -611,6 +709,7 @@ fn main() {
             get_state,
             save_settings,
             set_vietnamese,
+            preview_indicator,
             save_macros,
             import_macros,
             export_macros,
@@ -621,6 +720,10 @@ fn main() {
             set_app_mode,
             ui_key,
             ui_reset,
+            set_window_theme,
+            open_link,
+            open_data_folder,
+            open_guide,
             ask_get,
             ask_answer,
             hide_window,
@@ -640,13 +743,8 @@ fn main() {
             }
             start_service(&handle);
             // The settings window types Vietnamese itself (see `ui_key`).
-            let ask = build_ask(&handle);
-            if let (Some(w), Some(svc)) =
-                (app.get_webview_window("main"), handle.state::<AppState>().service.lock().unwrap().as_ref())
-            {
-                let hwnds = [w.hwnd().ok(), ask.and_then(|a| a.hwnd().ok())];
-                svc.set_ignored_windows(hwnds.into_iter().flatten().map(|h| h.0 as isize).collect());
-            }
+            build_ask(&handle);
+            ignore_own_windows(&handle);
             let s = handle.state::<AppState>().settings.lock().unwrap().clone();
             let menu = build_menu(&handle, &s, s.vietnamese)?;
             TrayIconBuilder::with_id("main")

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn định dạng ngày giờ — Imunikee</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body class="guide">
+<div class="doc">
+  <div class="doc-head">
+    <h1>Định dạng ngày giờ trong gõ tắt</h1>
+    <p>Imunikee có thể tự điền ngày giờ <b>lúc bạn gõ</b> vào nội dung gõ tắt. Trang này giải thích cách viết, kèm ví dụ tính theo giờ hiện tại trên máy bạn.
+      Bấm <b>Chép</b> ở một mẫu để dán vào ô <i>Thay bằng</i> của từ gõ tắt, hoặc ô <i>Giá trị</i> của một biến.</p>
+  </div>
+
+  <section>
+    <h2>Thử ngay</h2>
+    <div class="rows">
+      <div class="item try">
+        <code class="brace">{Now:</code>
+        <input id="fmt" class="grow mono" data-format autocomplete="off" spellcheck="false" value="dddd, 'ngày' dd/MM/yyyy|vi">
+        <code class="brace">}</code>
+      </div>
+      <div class="item"><div class="label"><small>Kết quả lúc này</small><b class="result" id="try-out"></b></div>
+        <button id="try-copy">Chép</button></div>
+    </div>
+    <p class="note">Gõ định dạng vào ô trên. Chữ tiếng Việt chỉ gõ được khi nằm trong dấu nháy đơn, ví dụ <code>'ngày'</code>; ngoài dấu nháy, phím được giữ nguyên để Telex không biến <code>dd</code> thành <code>đ</code>.</p>
+  </section>
+
+  <section>
+    <h2>1. Cách viết</h2>
+    <p>Viết <code>{Now:định dạng}</code> ở bất cứ đâu trong nội dung thay thế. Ví dụ từ gõ tắt <b>nd</b> với nội dung</p>
+    <pre>Hà Nội, {Now:'ngày' dd 'tháng' MM 'năm' yyyy}</pre>
+    <p>sẽ cho ra <b class="live" data-f="Hà Nội, {Now:'ngày' dd 'tháng' MM 'năm' yyyy}"></b> khi bạn gõ <b>nd</b> rồi dấu cách.</p>
+    <p>Chỉ viết <code>{Now}</code> thì được ngày giờ dạng <code>yyyy-MM-dd HH:mm</code>: <b class="live" data-f="{Now}"></b>.</p>
+  </section>
+
+  <section>
+    <h2>2. Bảng mã định dạng</h2>
+    <p>Mỗi chữ cái dưới đây được thay bằng một phần của ngày giờ. Chữ hoa, chữ thường khác nhau: <code>MM</code> là tháng, <code>mm</code> là phút.</p>
+    <div class="table-well"><table>
+      <thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Tiếng Việt <code>|vi</code></th><th>Tiếng Anh (mặc định)</th></tr></thead>
+      <tbody id="codes"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>3. Tiếng Việt hay tiếng Anh</h2>
+    <p>Tên thứ, tên tháng và SA/CH mặc định bằng tiếng Anh. Thêm <code>|vi</code> vào cuối định dạng để dùng tiếng Việt, hoặc <code>|en</code> để ghi rõ tiếng Anh.
+      Muốn cả hai thì viết hai lần:</p>
+    <div class="table-well"><table>
+      <thead><tr><th>Viết</th><th>Kết quả lúc này</th><th></th></tr></thead>
+      <tbody class="samples" data-samples="lang"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>4. Ngày giờ khác: hôm qua, ngày mai, tuần sau…</h2>
+    <p>Viết thêm ngay sau <code>Now</code> một hoặc nhiều bước cộng (+) hay trừ (−). Đơn vị:
+      <code>y</code> năm, <code>M</code> tháng, <code>w</code> tuần, <code>d</code> ngày, <code>h</code> giờ, <code>m</code> phút.
+      Cộng tháng vào ngày 31 sẽ về ngày cuối của tháng đó.</p>
+    <div class="table-well"><table>
+      <thead><tr><th>Viết</th><th>Nghĩa là</th><th>Kết quả lúc này</th><th></th></tr></thead>
+      <tbody class="samples" data-samples="shift"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>5. Giữ nguyên chữ: dùng dấu nháy</h2>
+    <p>Các chữ <code>d M y H h m s t f</code> trong định dạng đều là mã. Vì vậy chữ thường như <i>ngày</i> (có chữ <code>y</code>) hay <i>giờ</i> sẽ bị biến thành số
+      nếu để trần. Hãy đặt chữ cần giữ trong dấu nháy đơn <code>'…'</code>, hoặc đặt <code>\</code> trước một ký tự.</p>
+    <div class="table-well"><table>
+      <thead><tr><th>Viết</th><th>Kết quả lúc này</th><th></th></tr></thead>
+      <tbody class="samples" data-samples="quote"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>6. Mẫu hay dùng</h2>
+    <div class="table-well"><table>
+      <thead><tr><th>Viết</th><th>Kết quả lúc này</th><th></th></tr></thead>
+      <tbody class="samples" data-samples="common"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>7. Dùng nhiều lần: tạo biến</h2>
+    <p>Nếu một định dạng dùng trong nhiều từ gõ tắt, hãy tạo một <b>biến động</b> trong mục <i>Gõ tắt → Biến động</i>, ví dụ tên <code>HomNay</code>,
+      giá trị <code>{Now:dd/MM/yyyy}</code>. Sau đó chỉ cần viết <code>[HomNay]</code> trong nội dung thay thế. Đổi định dạng một lần là mọi từ gõ tắt đều theo.</p>
+    <p>Ngày giờ có thể đi cùng các biến có sẵn: <code>[Cursor]</code> (vị trí con trỏ), <code>[Clipboard]</code> (chữ đã sao chép) và <code>[?Câu hỏi]</code> (hỏi bạn khi gõ).</p>
+  </section>
+</div>
+<script src="typing.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

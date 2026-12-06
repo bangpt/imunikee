@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The settings window",
-  "windows": ["main", "ask"],
+  "description": "Imunikee's windows",
+  "windows": ["main", "ask", "guide"],
   "permissions": ["core:default"]
 }

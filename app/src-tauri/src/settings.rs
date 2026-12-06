@@ -21,6 +21,24 @@ impl Default for Toolkit {
     }
 }
 
+/// How Imunikee's windows look (the themes themselves live in `ui/theme.js`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Appearance {
+    /// A theme id, or `system` to follow Windows' light or dark mode.
+    pub theme: String,
+    /// An accent preset id; empty for the theme's own accent.
+    pub accent: String,
+    /// `dense`, `compact` or `standard`.
+    pub density: String,
+}
+
+impl Default for Appearance {
+    fn default() -> Self {
+        Appearance { theme: "system".into(), accent: String::new(), density: "compact".into() }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -34,6 +52,21 @@ pub struct Settings {
     pub toolkit: Toolkit,
     /// Vietnamese (true) or English remembered for each program.
     pub app_modes: BTreeMap<String, bool>,
+    pub appearance: Appearance,
+    /// Language of Imunikee's windows and tray menu: `en`, `vi`, or empty
+    /// to follow Windows' display language.
+    pub language: String,
+}
+
+impl Settings {
+    /// Imunikee's own windows and menus are shown in Vietnamese.
+    pub fn vietnamese_ui(&self) -> bool {
+        match self.language.as_str() {
+            "vi" => true,
+            "en" => false,
+            _ => unikey_win::windows_in_vietnamese(),
+        }
+    }
 }
 
 impl Default for Settings {
@@ -47,6 +80,8 @@ impl Default for Settings {
             notify_clipboard: true,
             toolkit: Toolkit::default(),
             app_modes: BTreeMap::new(),
+            appearance: Appearance::default(),
+            language: String::new(),
         }
     }
 }
