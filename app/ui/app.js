@@ -90,7 +90,6 @@ function render(state) {
   slots.classList.toggle("off", !s.hook.shortcuts);
   [...slots.querySelectorAll("select")].forEach((sel, i) => fillSelect(sel, state.charsets, s.charsetSlots[i]));
   $("#autostart").checked = s.autostart;
-  $("#show-on-start").checked = s.showOnStart;
   $("#per-app").checked = s.hook.perAppMode;
   renderAppModes();
   renderIndicator();
@@ -204,7 +203,6 @@ $("#charset").onchange = (ev) => save((n) => (n.hook.engine.charset = ev.target.
 $$("#switch-key button").forEach((b) => (b.onclick = () => save((n) => (n.hook.switchKey = b.dataset.value))));
 $("#shortcuts").onchange = (ev) => save((n) => (n.hook.shortcuts = ev.target.checked));
 $("#autostart").onchange = (ev) => save((n) => (n.autostart = ev.target.checked));
-$("#show-on-start").onchange = (ev) => save((n) => (n.showOnStart = ev.target.checked));
 $$("[data-opt]").forEach((c) => (c.onchange = () => save((n) => (n.hook.engine[c.dataset.opt] = c.checked))));
 $("#per-app").onchange = (ev) => save((n) => (n.hook.perAppMode = ev.target.checked));
 
@@ -224,6 +222,9 @@ function renderIndicator() {
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.value === v));
   });
   const on = { flash: c.flash, edge: c.edge !== "off", sound: c.sound };
+  // The collapsed list says what is switched on.
+  const parts = [[on.flash, "V/E"], [on.edge, "Edge"], [on.sound, "Sound"]].filter(([x]) => x).map(([, n]) => t(n));
+  $("#indicator-state").textContent = parts.length ? parts.join(" · ") : t("Off");
   $$("#indicator .sub").forEach((row) => row.classList.toggle("off", !on[row.dataset.parent]));
   // The little badge in the first row shows the current mode.
   const badge = $("#indicator .ind-badge");

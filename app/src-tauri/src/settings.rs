@@ -47,7 +47,6 @@ pub struct Settings {
     /// Charsets selected by Ctrl+Shift+F1..F4.
     pub charset_slots: [Charset; 4],
     pub autostart: bool,
-    pub show_on_start: bool,
     pub notify_clipboard: bool,
     pub toolkit: Toolkit,
     /// Vietnamese (true) or English remembered for each program.
@@ -76,7 +75,6 @@ impl Default for Settings {
             vietnamese: true,
             charset_slots: [Charset::Unicode, Charset::Tcvn3, Charset::VniWin, Charset::Viqr],
             autostart: false,
-            show_on_start: true,
             notify_clipboard: true,
             toolkit: Toolkit::default(),
             app_modes: BTreeMap::new(),

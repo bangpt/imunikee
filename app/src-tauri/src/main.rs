@@ -773,7 +773,9 @@ fn main() {
                 });
             }
             let failed = handle.state::<AppState>().start_error.lock().unwrap().is_some();
-            if (s.show_on_start && !minimized) || failed {
+            // Started with Windows (--minimized): the tray only. Started by
+            // hand: the window, so the user sees Imunikee is running.
+            if !minimized || failed {
                 show_window(&handle, None);
             }
             Ok(())

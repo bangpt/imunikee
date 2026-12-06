@@ -82,12 +82,9 @@
           </div>
         </div>
         <div class="group">
-          <h3><span lang="en">Input</span><span lang="vi">Kiểu gõ và bảng mã</span></h3>
+          <h3><span lang="en">Startup</span><span lang="vi">Khởi động</span></h3>
           <div class="rows">
-            <div class="item"><div class="label"><b><span lang="en">Input method</span><span lang="vi">Kiểu gõ</span></b>
-              <small><span lang="en">How keys become Vietnamese letters and tones.</span><span lang="vi">Cách các phím tạo thành chữ và dấu tiếng Việt.</span></small></div><select id="input-method"></select></div>
-            <div class="item"><div class="label"><b><span lang="en">Charset</span><span lang="vi">Bảng mã</span></b>
-              <small><span lang="en">The encoding typed text is sent in. Unicode for almost everything.</span><span lang="vi">Bảng mã của chữ được gõ ra. Hầu như mọi nơi đều dùng Unicode.</span></small></div><select id="charset"></select></div>
+            <div class="item"><div class="label"><b><span lang="en">Start Imunikee with Windows</span><span lang="vi">Chạy Imunikee cùng Windows</span></b></div><input type="checkbox" class="switch" id="autostart"></div>
           </div>
         </div>
         <div class="group">
@@ -109,8 +106,17 @@
             <button id="forget-apps" class="ghost"><span lang="en">Forget all</span><span lang="vi">Quên tất cả</span></button>
           </details>
         </div>
-        <div class="group" id="indicator">
-          <h3><span lang="en">Mode indicator</span><span lang="vi">Báo chế độ gõ</span></h3>
+        <div class="group">
+          <h3><span lang="en">Input</span><span lang="vi">Kiểu gõ và bảng mã</span></h3>
+          <div class="rows">
+            <div class="item"><div class="label"><b><span lang="en">Input method</span><span lang="vi">Kiểu gõ</span></b>
+              <small><span lang="en">How keys become Vietnamese letters and tones.</span><span lang="vi">Cách các phím tạo thành chữ và dấu tiếng Việt.</span></small></div><select id="input-method"></select></div>
+            <div class="item"><div class="label"><b><span lang="en">Charset</span><span lang="vi">Bảng mã</span></b>
+              <small><span lang="en">The encoding typed text is sent in. Unicode for almost everything.</span><span lang="vi">Bảng mã của chữ được gõ ra. Hầu như mọi nơi đều dùng Unicode.</span></small></div><select id="charset"></select></div>
+          </div>
+        </div>
+        <details class="list" id="indicator">
+          <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Mode indicator</span><span lang="vi">Báo chế độ gõ</span> <span class="count" id="indicator-state"></span></summary>
           <div class="rows">
             <div class="item"><span class="ind-badge vi" aria-hidden="true">V</span>
               <div class="label"><b><span lang="en">Show V or E when the mode switches</span><span lang="vi">Hiện chữ V hoặc E khi chuyển chế độ</span></b>
@@ -167,15 +173,7 @@
                 <small><span lang="en">Shows the indicator for the current mode, as set above.</span><span lang="vi">Báo chế độ đang dùng theo cách đã chọn ở trên.</span></small></div>
               <button id="ind-try"><span lang="en">Try it</span><span lang="vi">Thử</span></button></div>
           </div>
-        </div>
-        <div class="group">
-          <h3><span lang="en">Startup</span><span lang="vi">Khởi động</span></h3>
-          <div class="rows">
-            <div class="item"><div class="label"><b><span lang="en">Start Imunikee with Windows</span><span lang="vi">Chạy Imunikee cùng Windows</span></b></div><input type="checkbox" class="switch" id="autostart"></div>
-            <div class="item"><div class="label"><b><span lang="en">Show this window when Imunikee starts</span><span lang="vi">Hiện cửa sổ này khi Imunikee khởi động</span></b>
-              <small><span lang="en">Otherwise it starts in the tray.</span><span lang="vi">Nếu không, Imunikee chỉ chạy ở khay hệ thống.</span></small></div><input type="checkbox" class="switch" id="show-on-start"></div>
-          </div>
-        </div>
+        </details>
         <details class="list" id="shortcuts-box">
           <summary><svg class="ic chev"><use href="#i-chevron"/></svg><span lang="en">Shortcuts</span><span lang="vi">Phím tắt</span> <span class="count" id="shortcuts-state"></span></summary>
           <div class="rows">
