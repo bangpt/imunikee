@@ -198,15 +198,84 @@ fn set_mode(app: &AppHandle, on: bool) {
     update(app, |s| s.vietnamese = on);
 }
 
+/// Open the settings window. It is made when it opens and destroyed when it
+/// closes: WebView2 runs as several processes, and they all exit once no
+/// window is left, so Imunikee in the tray is just `imunikee.exe`.
 fn show_window(app: &AppHandle, tab: Option<&str>) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
+        if let Some(tab) = tab {
+            let _ = app.emit("open-tab", tab);
+        }
+        return;
     }
-    if let Some(tab) = tab {
-        let _ = app.emit("open-tab", tab);
+    // Not on this thread: a window built on the main thread (tray, menu and
+    // hook events run there) never loads.
+    let (app, tab) = (app.clone(), tab.map(str::to_owned));
+    std::thread::spawn(move || build_main(&app, tab.as_deref()));
+}
+
+fn build_main(app: &AppHandle, tab: Option<&str>) {
+    let vi = app.state::<AppState>().settings.lock().unwrap().vietnamese_ui();
+    // The page opens this tab instead of the one it remembers.
+    let init = format!("window.__openTab = {};", serde_json::to_string(&tab).unwrap_or_else(|_| "null".into()));
+    let built = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("index.html".into()))
+        .title(tr(vi, "Imunikee Settings", "Cài đặt Imunikee"))
+        .inner_size(900.0, 640.0)
+        .min_inner_size(720.0, 480.0)
+        .center()
+        // Shown by `window_ready` once the page has drawn itself in its
+        // theme, so it never flashes white.
+        .visible(false)
+        .initialization_script(&init)
+        .build();
+    match built {
+        Ok(w) => {
+            watch_own_window(app, &w);
+            show_if_silent(w);
+        }
+        // Most likely opened twice at once: the other one is coming.
+        Err(e) => log::warn!("settings window: {e}"),
     }
+}
+
+/// The hook must leave the window alone while it exists.
+fn watch_own_window(app: &AppHandle, w: &tauri::WebviewWindow) {
+    ignore_own_windows(app);
+    let handle = app.clone();
+    w.on_window_event(move |e| {
+        if let WindowEvent::Destroyed = e {
+            ignore_own_windows(&handle);
+        }
+    });
+}
+
+/// Show a window whose page never said it was ready (a script error, say),
+/// rather than leave it invisible.
+fn show_if_silent(w: tauri::WebviewWindow) {
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        if matches!(w.is_visible(), Ok(false)) {
+            let _ = w.show();
+            let _ = w.set_focus();
+        }
+    });
+}
+
+/// A page has drawn itself: show its window and give it the focus.
+#[tauri::command]
+fn window_ready(window: tauri::WebviewWindow) {
+    if matches!(window.is_visible(), Ok(true)) {
+        return;
+    }
+    let _ = window.unminimize();
+    let _ = window.show();
+    if let Ok(h) = window.hwnd() {
+        unikey_win::activate_window(h.0 as isize);
+    }
+    let _ = window.set_focus();
 }
 
 // ---------------------------------------------------------------------------
@@ -214,11 +283,13 @@ fn show_window(app: &AppHandle, tab: Option<&str>) {
 
 const ASK_WIDTH: f64 = 420.0;
 
-/// Made hidden at start, so it opens at once when a macro asks.
-fn build_ask(app: &AppHandle) -> Option<tauri::WebviewWindow> {
+/// Made when a macro asks, and destroyed once it is answered (see
+/// `show_window` for why). The page shows it when it has the questions.
+fn build_ask(app: &AppHandle, height: f64) -> Option<tauri::WebviewWindow> {
+    let vi = app.state::<AppState>().settings.lock().unwrap().vietnamese_ui();
     let w = tauri::WebviewWindowBuilder::new(app, "ask", tauri::WebviewUrl::App("ask.html".into()))
-        .title("Imunikee — fill in")
-        .inner_size(ASK_WIDTH, 200.0)
+        .title(tr(vi, "Imunikee — fill in", "Imunikee — điền thông tin"))
+        .inner_size(ASK_WIDTH, height)
         .resizable(false)
         .minimizable(false)
         .maximizable(false)
@@ -229,13 +300,15 @@ fn build_ask(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         .build()
         .map_err(|e| log::warn!("question window: {e}"))
         .ok()?;
+    watch_own_window(app, &w);
     let handle = app.clone();
     w.on_window_event(move |e| {
-        if let WindowEvent::CloseRequested { api, .. } = e {
-            api.prevent_close();
-            answer_macro(&handle, None);
+        // Closed with its X: cancelled. The window goes as usual.
+        if let WindowEvent::CloseRequested { .. } = e {
+            answer_macro(&handle, None, false);
         }
     });
+    show_if_silent(w.clone());
     Some(w)
 }
 
@@ -263,20 +336,26 @@ async fn open_guide(app: AppHandle) -> Result<(), String> {
         let _ = w.set_focus();
         return Ok(());
     }
-    tauri::WebviewWindowBuilder::new(&app, "guide", tauri::WebviewUrl::App("guide-datetime.html".into()))
+    let w = tauri::WebviewWindowBuilder::new(&app, "guide", tauri::WebviewUrl::App("guide-datetime.html".into()))
         .title("Imunikee — Hướng dẫn định dạng ngày giờ")
         .inner_size(820.0, 720.0)
         .min_inner_size(560.0, 400.0)
         .center()
         .build()
         .map_err(|e| e.to_string())?;
-    ignore_own_windows(&app);
+    watch_own_window(&app, &w);
     Ok(())
 }
 
 fn show_ask(app: &AppHandle, questions: usize) {
-    let Some(w) = app.get_webview_window("ask") else { return };
     let height = (96.0 + 62.0 * questions as f64).min(560.0);
+    let Some(w) = app.get_webview_window("ask") else {
+        // Built off the main thread (see `show_window`); its page asks for
+        // the questions and calls `window_ready`.
+        let app = app.clone();
+        std::thread::spawn(move || build_ask(&app, height));
+        return;
+    };
     let _ = w.set_size(tauri::LogicalSize::new(ASK_WIDTH, height));
     let _ = w.center();
     let _ = w.show();
@@ -301,14 +380,17 @@ fn ask_get(app: AppHandle) -> Option<AskView> {
 
 #[tauri::command]
 fn ask_answer(app: AppHandle, answers: Option<std::collections::BTreeMap<String, String>>) {
-    answer_macro(&app, answers);
+    answer_macro(&app, answers, true);
 }
 
-/// Close the question window, give the focus back to the program the macro
-/// was typed in, and have the hook type the text there.
-fn answer_macro(app: &AppHandle, answers: Option<std::collections::BTreeMap<String, String>>) {
-    if let Some(w) = app.get_webview_window("ask") {
-        let _ = w.hide();
+/// Close the question window (unless it is closing already), give the focus
+/// back to the program the macro was typed in, and have the hook type the
+/// text there.
+fn answer_macro(app: &AppHandle, answers: Option<std::collections::BTreeMap<String, String>>, close: bool) {
+    if close {
+        if let Some(w) = app.get_webview_window("ask") {
+            let _ = w.destroy();
+        }
     }
     let Some((question, window)) = app.state::<AppState>().asking.lock().unwrap().take() else { return };
     let app = app.clone();
@@ -650,9 +732,9 @@ fn clear_notices(app: AppHandle) {
 }
 
 #[tauri::command]
-fn hide_window(app: AppHandle) {
+fn close_window(app: AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
-        let _ = w.hide();
+        let _ = w.destroy();
     }
 }
 
@@ -731,7 +813,8 @@ fn main() {
             open_guide,
             ask_get,
             ask_answer,
-            hide_window,
+            close_window,
+            window_ready,
             quit
         ])
         .setup(move |app| {
@@ -747,9 +830,6 @@ fn main() {
                 }
             }
             start_service(&handle);
-            // The settings window types Vietnamese itself (see `ui_key`).
-            build_ask(&handle);
-            ignore_own_windows(&handle);
             let s = handle.state::<AppState>().settings.lock().unwrap().clone();
             let menu = build_menu(&handle, &s, s.vietnamese)?;
             TrayIconBuilder::with_id("main")
@@ -768,15 +848,6 @@ fn main() {
                 })
                 .build(app)?;
             refresh(&handle);
-            if let Some(w) = app.get_webview_window("main") {
-                let w2 = w.clone();
-                w.on_window_event(move |e| {
-                    if let WindowEvent::CloseRequested { api, .. } = e {
-                        api.prevent_close();
-                        let _ = w2.hide();
-                    }
-                });
-            }
             let failed = handle.state::<AppState>().start_error.lock().unwrap().is_some();
             // Imunikee starts in the tray: the window opens from the tray,
             // the shortcut, or by starting Imunikee again. Only a failure
@@ -786,6 +857,13 @@ fn main() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Imunikee");
+        .build(tauri::generate_context!())
+        .expect("error while running Imunikee")
+        .run(|_app, e| {
+            // Closing the last window must not end Imunikee: it lives in the
+            // tray until Quit (which exits with a code).
+            if let tauri::RunEvent::ExitRequested { api, code: None, .. } = e {
+                api.prevent_exit();
+            }
+        });
 }

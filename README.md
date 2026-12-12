@@ -92,6 +92,11 @@ Icons: `python tools/gen_icons.py app/src-tauri/icons`.
   switches (per-program modes) can flash too, or stay quiet.
 * **Date and time guide** (`app/ui/guide-datetime.html`, Vietnamese): opened
   from Macros and About; every example is worked out live by the formatter.
+* **Windows only while they are open.** The settings, question and guide
+  windows are made when they open and destroyed when they close (built
+  off the main thread, shown by the page's `window_ready` once drawn).
+  WebView2 runs as about six processes, and they all exit with the last
+  window, so Imunikee in the tray is just `imunikee.exe`.
 * Keys typed in Imunikee's own windows never reach the keyboard hook
   (WebView2 takes them), so those pages run the engine and the switch key
   themselves (`app/ui/typing.js`).

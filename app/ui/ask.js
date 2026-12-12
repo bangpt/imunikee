@@ -36,6 +36,8 @@ async function load() {
     label.append(Object.assign(document.createElement("span"), { textContent: q }), input);
     return label;
   }));
+  // A new window is made hidden: show it now that it has the questions.
+  await invoke("window_ready");
   const first = $("#q0");
   if (first) { first.focus(); first.select(); }
 }

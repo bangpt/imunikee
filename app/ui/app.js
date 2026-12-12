@@ -41,8 +41,8 @@ function openTab(name) {
   try { localStorage.setItem("tab", name); } catch { /* ignore */ }
 }
 $$(".rail nav button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
-// The last section used reopens.
-openTab((() => { try { return localStorage.getItem("tab"); } catch { return null; } })() || "general");
+// The section asked for (tray menu: Toolkit, About), else the last one used.
+openTab(window.__openTab || (() => { try { return localStorage.getItem("tab"); } catch { return null; } })() || "general");
 
 // ---------------------------------------------------------------- render
 function render(state) {
@@ -525,10 +525,11 @@ window.typingEnabled = () => !!S && S.vietnamese;
 window.imState = () => S;
 
 // ---------------------------------------------------------------- wiring
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") invoke("hide_window"); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") invoke("close_window"); });
 listen("state", (ev) => render(ev.payload));
 listen("open-tab", (ev) => openTab(ev.payload));
 listen("notice", () => {
   if (!$("#tab-output").classList.contains("active")) $("#notice-dot").hidden = false;
 });
-invoke("get_state").then(render);
+// The window is made hidden: show it once it is drawn, in its theme.
+invoke("get_state").then(render).finally(() => invoke("window_ready"));
