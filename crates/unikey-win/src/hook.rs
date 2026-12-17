@@ -353,6 +353,7 @@ impl HookState {
 
     fn output(&mut self, edit: Edit, key: VKey, target: &Target, mode: Option<AppMode>, busy: bool) {
         let replay = edit.replay_key.then_some(key);
+        let suggests = foreground::is_browser(&target.exe);
         let failed = self.worker.paste_failed.lock().unwrap().contains(&target.exe);
         // A macro expansion is a whole block of text: paste it in one go
         // (typing it key by key is slow and some programs drop or mangle
@@ -373,11 +374,12 @@ impl HookState {
                 target_pid: target.pid,
                 target_hwnd: target.hwnd as isize,
                 target_exe: target.exe.clone(),
+                suggests,
             }));
         } else if busy {
-            self.worker.push(Job::Send { edit, replay });
+            self.worker.push(Job::Send { edit, replay, suggests });
         } else {
-            input::send_edit(&edit, replay);
+            input::send_edit(&edit, replay, suggests);
         }
     }
 

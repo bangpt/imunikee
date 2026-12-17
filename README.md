@@ -33,6 +33,14 @@ Icons: `python tools/gen_icons.py app/src-tauri/icons`.
 * **Exact edits in every charset.** The engine works in Unicode and computes
   each edit by comparing the encoded text before and after a key, so
   backspace counts are right for multi-byte charsets (VNI, VIQR, NCR…).
+* **Browser address bars.** They complete what you type with a selected
+  suggestion (`o[penai.com]`), and a Backspace would delete only that,
+  leaving `oô` for `oo`. In browsers each edit that deletes text first types
+  a placeholder (U+202F) over the suggestion and deletes it with the rest.
+  A held Shift is released meanwhile (Shift+Backspace means something else
+  in Firefox's address bar).
+  Known limit: in Chromium browsers, a page field that is already at its
+  `maxlength` refuses the placeholder and loses one character too many.
 * **Per-program rules.** Switch Imunikee off, or choose direct or clipboard
   output, per executable.
 * **Per-program mode.** Vietnamese/English is remembered for each program

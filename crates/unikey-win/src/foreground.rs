@@ -120,6 +120,29 @@ pub fn activate(hwnd: HWND) -> bool {
     false
 }
 
+/// A web browser, by lower-case exe name. Their address bars complete what
+/// is typed with a selected suggestion, which edits must allow for (see
+/// `input::backspaces`).
+pub fn is_browser(exe: &str) -> bool {
+    const BROWSERS: [&str; 14] = [
+        "chrome.exe",
+        "msedge.exe",
+        "firefox.exe",
+        "browser.exe", // Cốc Cốc, Yandex
+        "brave.exe",
+        "opera.exe",
+        "vivaldi.exe",
+        "arc.exe",
+        "chromium.exe",
+        "thorium.exe",
+        "librewolf.exe",
+        "waterfox.exe",
+        "floorp.exe",
+        "zen.exe",
+    ];
+    BROWSERS.contains(&exe)
+}
+
 /// The layout can change while the window stays the same.
 pub fn layout_of(hwnd: HWND) -> HKL {
     unsafe { GetKeyboardLayout(GetWindowThreadProcessId(hwnd, std::ptr::null_mut())) }

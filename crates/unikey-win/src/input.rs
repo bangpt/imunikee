@@ -96,12 +96,15 @@ pub fn is_down(vk: u16) -> bool {
     unsafe { GetAsyncKeyState(vk as i32) as u16 & 0x8000 != 0 }
 }
 
+/// Typed over an address bar's suggestion to make it go away (see
+/// [`backspaces`]). A narrow no-break space: it matches no suggestion, and
+/// unlike zero-width characters browsers do not drop it.
+const PLACEHOLDER: u16 = 0x202F;
+
 /// Backspaces + Unicode text + optionally the original key again.
-pub fn edit_inputs(edit: &Edit, replay: Option<VKey>) -> Vec<INPUT> {
-    let mut v = Vec::with_capacity(edit.backspaces * 2 + edit.insert.len() * 2 + 2);
-    for _ in 0..edit.backspaces {
-        push_tap(&mut v, VK_BACK);
-    }
+/// `suggests`: see [`backspaces`].
+pub fn edit_inputs(edit: &Edit, replay: Option<VKey>, suggests: bool) -> Vec<INPUT> {
+    let mut v = backspaces(edit.backspaces, suggests);
     push_text(&mut v, &edit.insert);
     if let Some(k) = replay {
         v.push(vkey_event(k, false));
@@ -114,16 +117,50 @@ pub fn edit_inputs(edit: &Edit, replay: Option<VKey>) -> Vec<INPUT> {
     v
 }
 
-pub fn send_edit(edit: &Edit, replay: Option<VKey>) -> bool {
-    send(&edit_inputs(edit, replay))
+pub fn send_edit(edit: &Edit, replay: Option<VKey>, suggests: bool) -> bool {
+    send(&edit_inputs(edit, replay, suggests))
 }
 
-pub fn backspaces(n: usize) -> Vec<INPUT> {
-    let mut v = Vec::with_capacity(n * 2);
+/// Delete the `n` characters before the caret.
+///
+/// `suggests`: the program may complete what is typed with selected text
+/// (a browser's address bar: `o[penai.com]`). The first Backspace would only
+/// delete that selection, leaving "oô" for "oo". So a placeholder is typed
+/// first, which replaces the selection if there is one, and is then deleted
+/// along with the rest. A held Shift is released meanwhile: Firefox takes
+/// Shift+Backspace in the address bar as "forget this suggestion" and
+/// deletes nothing ("D " for "DD").
+///
+/// Known limit: a web page field already at its `maxlength` refuses the
+/// placeholder (in Chromium), and one character too many is deleted. The
+/// usual alternative, selecting with Shift+Left, is no better: Firefox's
+/// suggestion would shrink, and web apps may act on that shortcut.
+pub fn backspaces(n: usize, suggests: bool) -> Vec<INPUT> {
+    let shifts = if suggests && n > 0 { held(&[VK_LSHIFT, VK_RSHIFT]) } else { Vec::new() };
+    erase(n, suggests, &shifts)
+}
+
+fn erase(n: usize, suggests: bool, shifts: &[u16]) -> Vec<INPUT> {
+    let mut v = Vec::with_capacity(n * 2 + 8);
+    let mut n = n;
+    if suggests && n > 0 {
+        v.extend(shifts.iter().map(|&m| tagged(m, true, IF_DOWN)));
+        v.push(ki(0, PLACEHOLDER, KEYEVENTF_UNICODE));
+        v.push(ki(0, PLACEHOLDER, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
+        n += 1;
+    }
     for _ in 0..n {
         push_tap(&mut v, VK_BACK);
     }
+    v.extend(shifts.iter().map(|&m| tagged(m, false, REPRESS)));
     v
+}
+
+/// Which of these keys look held right now. Only candidates for an
+/// [`IF_DOWN`] release (normally none, so nothing extra is injected); the
+/// hook makes the exact decision.
+fn held(keys: &[u16]) -> Vec<u16> {
+    keys.iter().copied().filter(|&m| is_down(m)).collect()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
@@ -164,9 +201,7 @@ fn tagged(vk: u16, up: bool, tag: usize) -> INPUT {
 /// Shift would turn Ctrl+V into Ctrl+Shift+V: "paste special" or nothing in
 /// some programs). Alt and Win are never held while UniKey edits text.
 pub fn paste_inputs(key: PasteKey) -> Vec<INPUT> {
-    // Only keys that look held are candidates (normally none, so nothing
-    // extra is injected); the hook makes the exact decision.
-    let mods: Vec<u16> = [VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL].into_iter().filter(|&m| is_down(m)).collect();
+    let mods = held(&[VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL]);
     let mut v: Vec<INPUT> = mods.iter().map(|&m| tagged(m, true, IF_DOWN)).collect();
     match key {
         PasteKey::CtrlV => {
@@ -213,17 +248,38 @@ mod tests {
     #[test]
     fn edit_is_backspaces_then_utf16_units() {
         let e = Edit { backspaces: 2, insert: "ế😀".into(), replay_key: false, ..Edit::default() };
-        let k = keys(&edit_inputs(&e, None));
+        let k = keys(&edit_inputs(&e, None, false));
         assert_eq!(k.len(), 2 * 2 + 3 * 2); // 2 backspaces, 3 UTF-16 units
         assert_eq!((k[0].0, k[0].2, k[1].2), (VK_BACK, false, true));
         assert_eq!(k[4], (0, 'ế' as u16, false));
-        assert!(edit_inputs(&e, None).iter().all(|i| unsafe { i.Anonymous.ki.dwExtraInfo } == MAGIC));
+        assert!(edit_inputs(&e, None, false).iter().all(|i| unsafe { i.Anonymous.ki.dwExtraInfo } == MAGIC));
+    }
+
+    #[test]
+    fn suggestion_is_typed_over_before_deleting() {
+        let e = Edit { backspaces: 1, insert: "ô".into(), ..Edit::default() };
+        let k = keys(&edit_inputs(&e, None, true));
+        let downs: Vec<(u16, u16)> = k.iter().filter(|x| !x.2).map(|x| (x.0, if x.0 == 0 { x.1 } else { 0 })).collect();
+        assert_eq!(downs, [(0, PLACEHOLDER), (VK_BACK, 0), (VK_BACK, 0), (0, 'ô' as u16)]);
+        // Nothing to delete: typing replaces a suggestion by itself.
+        let e = Edit { insert: "ô".into(), ..Edit::default() };
+        assert_eq!(edit_inputs(&e, None, true).len(), 2);
+    }
+
+    #[test]
+    fn held_shift_is_released_around_deleting() {
+        let v = erase(1, true, &[VK_LSHIFT]);
+        let k: Vec<(u16, bool)> = keys(&v).iter().map(|x| (x.0, x.2)).collect();
+        assert_eq!((k[0], k[k.len() - 1]), ((VK_LSHIFT, true), (VK_LSHIFT, false)));
+        assert_eq!(k.iter().filter(|x| **x == (VK_BACK, false)).count(), 2);
+        let tag = |i: &INPUT| unsafe { i.Anonymous.ki.dwExtraInfo };
+        assert_eq!((tag(&v[0]), tag(&v[v.len() - 1])), (IF_DOWN, REPRESS));
     }
 
     #[test]
     fn caret_goes_back_after_text() {
         let e = Edit { insert: "ab".into(), caret_left: 1, ..Edit::default() };
-        let k = keys(&edit_inputs(&e, None));
+        let k = keys(&edit_inputs(&e, None, false));
         assert_eq!(k.len(), 2 * 2 + 2);
         assert_eq!((k[4].0, k[4].2, k[5].2), (VK_LEFT, false, true));
     }
@@ -231,7 +287,7 @@ mod tests {
     #[test]
     fn line_breaks_are_typed_as_enter() {
         let e = Edit { backspaces: 0, insert: "a\r\nb\nc".into(), replay_key: false, macro_expansion: true, ..Edit::default() };
-        let k = keys(&edit_inputs(&e, None));
+        let k = keys(&edit_inputs(&e, None, false));
         let downs: Vec<(u16, u16)> = k.iter().filter(|x| !x.2).map(|x| (x.0, if x.0 == 0 { x.1 } else { 0 })).collect();
         assert_eq!(downs, [(0, 'a' as u16), (VK_RETURN, 0), (0, 'b' as u16), (VK_RETURN, 0), (0, 'c' as u16)]);
     }
@@ -240,7 +296,7 @@ mod tests {
     fn replay_key_follows_text() {
         let enter = VKey { vk: VK_RETURN, scan: 0x1C, extended: false };
         let e = Edit { backspaces: 0, insert: "a".into(), replay_key: true, ..Edit::default() };
-        let k = keys(&edit_inputs(&e, Some(enter)));
+        let k = keys(&edit_inputs(&e, Some(enter), false));
         assert_eq!(&k[2..], &[(VK_RETURN, 0x1C, false), (VK_RETURN, 0x1C, true)]);
     }
 }

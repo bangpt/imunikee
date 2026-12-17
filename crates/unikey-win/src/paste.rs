@@ -57,7 +57,7 @@ pub enum Job {
     /// Insert text through the clipboard.
     Paste(PasteJob),
     /// Direct (SendInput) output that must stay in order behind a paste.
-    Send { edit: Edit, replay: Option<VKey> },
+    Send { edit: Edit, replay: Option<VKey>, suggests: bool },
     /// A real key event held back during a paste (replayed as is).
     Key { key: VKey, up: bool, mods: Mods },
     /// Put the user's clipboard back now (e.g. a mouse click could open a
@@ -78,6 +78,8 @@ pub struct PasteJob {
     pub target_pid: u32,
     pub target_hwnd: isize,
     pub target_exe: String,
+    /// See `input::backspaces`.
+    pub suggests: bool,
 }
 
 pub struct Shared {
@@ -361,8 +363,8 @@ impl State {
             };
             match job {
                 Job::Paste(p) => self.paste(p),
-                Job::Send { edit, replay } => {
-                    input::send_edit(&edit, replay);
+                Job::Send { edit, replay, suggests } => {
+                    input::send_edit(&edit, replay, suggests);
                 }
                 Job::Key { key, up, mods } => {
                     // A held-back shortcut such as Ctrl+V, Ctrl+X or
@@ -381,14 +383,22 @@ impl State {
         }
     }
 
-    fn fallback(&self, edit: &Edit, replay: Option<VKey>, why: impl std::fmt::Display) {
-        input::send_edit(edit, replay);
+    fn fallback(&self, edit: &Edit, replay: Option<VKey>, suggests: bool, why: impl std::fmt::Display) {
+        input::send_edit(edit, replay, suggests);
         self.emit(Event::ClipboardFallback(why.to_string()));
     }
 
     fn paste(&mut self, job: PasteJob) {
-        let PasteJob { edit, legacy_bytes: legacy, replay, paste_key: key, target_pid, target_hwnd, target_exe: exe } =
-            job;
+        let PasteJob {
+            edit,
+            legacy_bytes: legacy,
+            replay,
+            paste_key: key,
+            target_pid,
+            target_hwnd,
+            target_exe: exe,
+            suggests,
+        } = job;
         let target = target_hwnd as HWND;
         // Someone copied something in the middle of the burst: our snapshot
         // is stale, their content is what must come back.
@@ -405,7 +415,7 @@ impl State {
                     }
                     self.snapshot = Some(s);
                 }
-                Err(e) => return self.fallback(&edit, replay, e),
+                Err(e) => return self.fallback(&edit, replay, suggests, e),
             }
         }
 
@@ -441,13 +451,13 @@ impl State {
             if self.temp {
                 self.restore();
             }
-            return self.fallback(&edit, replay, e);
+            return self.fallback(&edit, replay, suggests, e);
         }
 
         READER.set(Reader::None);
         TARGET_PID.set(target_pid);
         crate::trace::log(|| format!("worker paste bk={} {:?}", edit.backspaces, edit.insert));
-        let mut inputs = input::backspaces(edit.backspaces);
+        let mut inputs = input::backspaces(edit.backspaces, suggests);
         inputs.extend(input::paste_inputs(key));
         input::send(&inputs);
         self.awaiting = Some(InFlight { edit, replay, exe, target, waited_ms: 0 });
@@ -493,7 +503,7 @@ impl State {
             // did go through; type the text directly.
             self.restore();
             let rest = Edit { insert: job.edit.insert.clone(), caret_left: job.edit.caret_left, ..Edit::default() };
-            input::send_edit(&rest, job.replay);
+            input::send_edit(&rest, job.replay, false);
             let misses = {
                 let mut m = self.shared.misses.lock().unwrap();
                 let n = m.entry(job.exe.clone()).or_insert(0);
@@ -512,10 +522,10 @@ impl State {
         } else {
             self.shared.misses.lock().unwrap().remove(&job.exe);
             if let Some(k) = job.replay {
-                input::send(&input::edit_inputs(&Edit::default(), Some(k)));
+                input::send(&input::edit_inputs(&Edit::default(), Some(k), false));
             }
             if job.edit.caret_left > 0 {
-                input::send(&input::edit_inputs(&Edit { caret_left: job.edit.caret_left, ..Edit::default() }, None));
+                input::send(&input::edit_inputs(&Edit { caret_left: job.edit.caret_left, ..Edit::default() }, None, false));
             }
         }
         self.pump();
