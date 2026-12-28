@@ -143,6 +143,14 @@ pub fn is_browser(exe: &str) -> bool {
     BROWSERS.contains(&exe)
 }
 
+/// Programs that look up an injected Unicode character only after a later one
+/// has replaced it, so two in a row come out as the second one twice ("yy" for
+/// "ấy", "ơơ" for "ươ"): Windows 11's Notepad. A pause between them does not
+/// reliably help (30 ms still failed often), so such edits are pasted.
+pub fn garbles_unicode(exe: &str) -> bool {
+    exe == "notepad.exe"
+}
+
 /// The layout can change while the window stays the same.
 pub fn layout_of(hwnd: HWND) -> HKL {
     unsafe { GetKeyboardLayout(GetWindowThreadProcessId(hwnd, std::ptr::null_mut())) }

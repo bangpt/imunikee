@@ -114,7 +114,10 @@ Icons: `python tools/gen_icons.py app/src-tauri/icons`.
 
 ## Clipboard output
 
-Direct output is the default and never touches the clipboard. Clipboard
+Direct output is the default. It uses the clipboard only for macros and, in
+Windows 11's Notepad, for edits that insert two or more characters: Notepad
+reads injected characters late and gets the last one twice ("yy" for "ấy"). A
+"Type directly" rule for `notepad.exe` turns that off. Clipboard
 output exists for programs that mishandle injected Unicode and for legacy
 charsets. It now works like this (`crates/unikey-win/src/paste.rs`):
 

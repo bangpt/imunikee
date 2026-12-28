@@ -221,7 +221,7 @@
           <div class="cards wide">
             <label class="card"><input type="radio" name="output" value="direct">
               <span class="card-title"><span lang="en">Type directly</span><span lang="vi">Gõ trực tiếp</span> <span class="tag"><span lang="en">Recommended</span><span lang="vi">Khuyên dùng</span></span><svg class="ic tick"><use href="#i-check"/></svg></span>
-              <small><span lang="en">Unicode characters are sent as keystrokes. Your clipboard is never touched.</span><span lang="vi">Chữ Unicode được gửi đi như phím gõ. Clipboard của bạn không bị động đến.</span></small></label>
+              <small><span lang="en">Unicode characters are sent as keystrokes. Your clipboard is only used for macros and in Notepad, and is put back afterwards.</span><span lang="vi">Chữ Unicode được gửi đi như phím gõ. Clipboard chỉ được dùng cho gõ tắt và trong Notepad, rồi được trả lại như cũ.</span></small></label>
             <label class="card"><input type="radio" name="output" value="clipboard">
               <span class="card-title"><span lang="en">Paste via the clipboard</span><span lang="vi">Dán qua clipboard</span><svg class="ic tick"><use href="#i-check"/></svg></span>
               <small><span lang="en">For programs that mishandle direct input, and for legacy charsets (TCVN3, VNI…). Your clipboard is saved first and put back afterwards in every format, and the temporary text stays out of clipboard history. If a program does not accept the paste, the text is typed directly instead.</span><span lang="vi">Dành cho chương trình không nhận đúng chữ gõ trực tiếp, và cho các bảng mã cũ (TCVN3, VNI…). Nội dung clipboard của bạn được cất đi trước rồi trả lại sau, đủ mọi định dạng, và đoạn chữ tạm không vào lịch sử clipboard. Nếu chương trình không nhận lệnh dán, chữ sẽ được gõ trực tiếp.</span></small></label>
@@ -398,7 +398,7 @@
           <h3><span lang="en">Privacy</span><span lang="vi">Quyền riêng tư</span></h3>
           <div class="rows">
             <div class="item"><svg class="ic lead"><use href="#i-lock"/></svg><div class="label"><b><span lang="en">Your typing stays on this computer</span><span lang="vi">Những gì bạn gõ chỉ ở trên máy này</span></b>
-              <small><span lang="en">Imunikee has no telemetry and never connects to the internet. Keys are handled in memory and nothing you type is saved. The clipboard is only used when you choose clipboard output, and it is put back afterwards.</span><span lang="vi">Imunikee không thu thập dữ liệu và không bao giờ kết nối Internet. Phím gõ chỉ được xử lý trong bộ nhớ và không được lưu lại. Clipboard chỉ được dùng khi bạn chọn dán qua clipboard, và luôn được trả lại như cũ.</span></small></div></div>
+              <small><span lang="en">Imunikee has no telemetry and never connects to the internet. Keys are handled in memory and nothing you type is saved. The clipboard is only used for clipboard output, macros and typing in Notepad, and it is put back afterwards.</span><span lang="vi">Imunikee không thu thập dữ liệu và không bao giờ kết nối Internet. Phím gõ chỉ được xử lý trong bộ nhớ và không được lưu lại. Clipboard chỉ được dùng khi dán qua clipboard, gõ tắt và gõ trong Notepad, và luôn được trả lại như cũ.</span></small></div></div>
           </div>
         </div>
 

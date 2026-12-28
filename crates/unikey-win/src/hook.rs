@@ -28,6 +28,22 @@ fn read_clipboard() -> Option<String> {
     crate::clipboard::get_text(false).ok().flatten()
 }
 
+/// Whether an edit goes through the clipboard instead of being typed.
+fn by_clipboard(edit: &Edit, mode: Option<AppMode>, output: OutputMode, exe: &str) -> bool {
+    match mode {
+        Some(AppMode::Clipboard) => true,
+        Some(AppMode::Direct) => false,
+        // A macro expansion is a whole block of text: paste it in one go
+        // (typing it key by key is slow and some programs drop or mangle
+        // part of it), unless the user asked to type into this program.
+        _ => {
+            output == OutputMode::Clipboard
+                || edit.macro_expansion
+                || (foreground::garbles_unicode(exe) && edit.insert.encode_utf16().nth(1).is_some())
+        }
+    }
+}
+
 thread_local! {
     static HOOK: RefCell<Option<HookState>> = const { RefCell::new(None) };
 }
@@ -355,14 +371,7 @@ impl HookState {
         let replay = edit.replay_key.then_some(key);
         let suggests = foreground::is_browser(&target.exe);
         let failed = self.worker.paste_failed.lock().unwrap().contains(&target.exe);
-        // A macro expansion is a whole block of text: paste it in one go
-        // (typing it key by key is slow and some programs drop or mangle
-        // part of it), unless the user asked to type into this program.
-        let clipboard = match mode {
-            Some(AppMode::Clipboard) => true,
-            Some(AppMode::Direct) => false,
-            _ => self.cfg.output == OutputMode::Clipboard || edit.macro_expansion,
-        } && !failed;
+        let clipboard = !failed && by_clipboard(&edit, mode, self.cfg.output, &target.exe);
         if clipboard && !edit.insert.is_empty() {
             let charset: Charset = self.cfg.engine.charset;
             let legacy_bytes = charset.is_legacy_bytes().then(|| Charset::wire_to_bytes(&crate::clipboard::crlf(&edit.insert)));
@@ -509,4 +518,26 @@ pub fn run(state: HookState, ready: std::sync::mpsc::Sender<Result<u32, String>>
         }
     }
     HOOK.with(|h| *h.borrow_mut() = None);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn edit(insert: &str) -> Edit {
+        Edit { backspaces: 2, insert: insert.into(), ..Edit::default() }
+    }
+
+    #[test]
+    fn notepad_gets_several_characters_by_clipboard() {
+        let by = |text: &str, mode, exe: &str| by_clipboard(&edit(text), mode, OutputMode::Direct, exe);
+        assert!(by("ấy", None, "notepad.exe"));
+        assert!(by("ươ", None, "notepad.exe"));
+        // One character arrives intact; other programs are fine.
+        assert!(!by("ấ", None, "notepad.exe"));
+        assert!(!by("ấy", None, "notepad++.exe"));
+        // The user's own rule wins.
+        assert!(!by("ấy", Some(AppMode::Direct), "notepad.exe"));
+        assert!(by("ấ", Some(AppMode::Clipboard), "notepad.exe"));
+    }
 }
